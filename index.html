@@ -763,7 +763,9 @@
     /* 手機畫家畫板工具列 */
     .draw-canvas-container {
       width: 100%;
+      max-height: 46vh;
       aspect-ratio: 4 / 3;
+      margin: 0 auto;
       background: #ffffff;
       border: 3px solid var(--border-ink);
       border-radius: var(--radius-md);
@@ -923,7 +925,7 @@
       right: 22px;
       bottom: 96px;
       z-index: 1060;
-      width: 310px;
+      width: min(310px, calc(100vw - 24px));
       background: var(--bg-qr-card);
       border: 3px solid var(--border-ink);
       border-radius: var(--radius-lg);
@@ -932,7 +934,7 @@
     }
 
     #qr-float-card.qr-large {
-      width: 390px;
+      width: min(390px, calc(100vw - 24px));
     }
 
     .qr-card-header {
@@ -1201,21 +1203,40 @@
     }
 
     /* RWD 響應式調整 */
-    @media (max-width: 1024px) {
+    @media (max-width: 1180px) {
+      .host-grid { grid-template-columns: 330px 1fr; }
+      .stage-arena { grid-template-columns: 1fr 250px; }
+    }
+
+    @media (max-width: 980px) {
       .host-grid { grid-template-columns: 1fr; }
       .stage-arena { grid-template-columns: 1fr; }
-      .guess-feed-box { max-height: 280px; min-height: 200px; }
+      .guess-feed-box { max-height: 280px; min-height: 190px; }
     }
 
     @media (max-width: 640px) {
       body { padding-bottom: 84px; }
-      .app-header { padding: 12px 14px; }
-      .brand-title h1 { font-size: 1.18rem; }
-      .main-container { padding: 0 12px; margin: 14px auto; }
-      .panel { padding: 14px; }
-      #mascot-widget { width: 112px; height: 112px; bottom: 12px; left: 12px; }
-      #scan-fab { width: 54px; height: 54px; bottom: 16px; right: 16px; font-size: 1.35rem; }
-      #qr-float-card { right: 12px; bottom: 80px; }
+      .app-header { padding: 10px 12px; }
+      .header-inner { gap: 8px; }
+      .brand-icon { width: 38px; height: 38px; font-size: 1.1rem; }
+      .brand-title h1 { font-size: 1.12rem; }
+      .brand-subtitle { font-size: 0.72rem; }
+      .header-badges { width: 100%; justify-content: flex-start; gap: 6px; }
+      .status-pill { padding: 4px 10px; font-size: 0.76rem; }
+      .main-container { padding: 0 10px; margin: 12px auto; gap: 12px; }
+      .panel { padding: 13px; border-radius: 16px; }
+      .two-col { grid-template-columns: 1fr; }
+      .players-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 9px; }
+      .hint-word-slots { font-size: 1.12rem; letter-spacing: 0.12em; }
+      .phase-stepper { gap: 6px; }
+      .phase-step { padding: 5px 9px; font-size: 0.74rem; }
+      .color-swatch { width: 28px; height: 28px; }
+      .brush-btn { width: 32px; height: 32px; }
+      .modal-box { max-height: 90vh; }
+      #mascot-widget { width: 96px; height: 96px; bottom: 10px; left: 10px; }
+      #scan-fab { width: 52px; height: 52px; bottom: 14px; right: 14px; font-size: 1.3rem; }
+      .fab-bubble { display: none; }
+      #qr-float-card { right: 12px; bottom: 76px; }
     }
   </style>
 </head>
@@ -1883,7 +1904,9 @@
       let guessFeed = []; // { id, name, text, type: 'guess'|'correct'|'system' }
       let roundQueue = []; // 本局輪流作畫的玩家 ID 佇列
       let roundTimerInterval = null;
-      let hintRevealedIndex = -1;
+      let revealedIndices = new Set(); // 已揭露的提示字索引集合
+      let usedWordsInGame = new Set(); // 本局已抽過的題目
+      let hasRerolledThisRound = false; // 本回合是否已換題
 
       let gameState = {
         gameId: 0,
@@ -1962,8 +1985,10 @@
         if (!gameState.drawerId) return;
         const payload = {
           gameId: gameState.gameId,
+          roundIdx: gameState.currentRoundIdx,
           phase: gameState.phase,
           drawerId: gameState.drawerId,
+          hasRerolled: hasRerolledThisRound,
           choices: gameState.phase === 'choosing' ? wordChoicesForDrawer : [],
           secretWord: (gameState.phase === 'drawing' || gameState.phase === 'round_end') ? currentWordSecret : null
         };
@@ -2140,19 +2165,31 @@
         }
       }
 
-      function addGuessFeedItem(name, text, type = 'guess') {
-        guessFeed.push({ id: genUid('msg'), name, text, type });
+      function addGuessFeedItem(name, text, type = 'guess', icon = '') {
+        guessFeed.push({ id: genUid('msg'), name, text, type, icon });
         if (guessFeed.length > 60) guessFeed.shift();
         renderGuessFeed();
       }
 
-      function buildHintDisplay(word, revealedIdx = -1) {
+      function buildHintDisplay(word, revealedSet = new Set()) {
         if (!word) return '';
         return Array.from(word).map((ch, idx) => {
           if (ch === ' ') return ' ';
-          if (idx === revealedIdx) return ch;
+          if (revealedSet.has(idx)) return ch;
           return '＿';
         }).join(' ');
+      }
+
+      function isCloseGuess(guess, target) {
+        const g = normalizeAnswer(guess);
+        const t = normalizeAnswer(target);
+        if (!g || !t || t.length < 2) return false;
+        const tChars = new Set(Array.from(t));
+        let match = 0;
+        for (const ch of new Set(Array.from(g))) {
+          if (tChars.has(ch)) match++;
+        }
+        return match >= Math.ceil(tChars.size * 0.5);
       }
 
       function handlePlayerAction(data) {
@@ -2183,8 +2220,19 @@
           if (gameState.phase !== 'choosing' || pid !== gameState.drawerId) {
             return { ok: false, error: '目前無法換題' };
           }
+          if (hasRerolledThisRound) {
+            return { ok: false, error: '每回合限換題一次' };
+          }
+          hasRerolledThisRound = true;
           wordChoicesForDrawer = pickRandomWords(3);
           sendSecretToDrawer();
+          return { ok: true };
+        }
+
+        if (data.action === 'requestSecret') {
+          if (pid === gameState.drawerId) {
+            sendSecretToDrawer();
+          }
           return { ok: true };
         }
 
@@ -2197,18 +2245,19 @@
           if (!guessRaw) return { ok: false, error: '請輸入答案' };
 
           if (currentWordSecret && normalizeAnswer(guessRaw) === normalizeAnswer(currentWordSecret.word)) {
+            const alreadyGuessedCount = gameState.players.filter(p => p.guessedThisRound).length;
             pl.guessedThisRound = true;
             const totalSec = gameState.settings.roundSeconds;
             const bonus = Math.round((gameState.timeLeft / Math.max(1, totalSec)) * 80);
             const pts = 100 + bonus;
             pl.score += pts;
 
-            // 畫家獎勵
+            // 畫家獎勵：第一位猜中 +40 分，之後每位 +15 分
             const drawer = gameState.players.find(p => p.id === gameState.drawerId);
-            if (drawer) drawer.score += 35;
+            if (drawer) drawer.score += (alreadyGuessedCount === 0 ? 40 : 15);
 
-            addGuessFeedItem(pl.name, `🎉 猜中了！（+${pts} 分）`, 'correct');
-            showToast(`🎉 ${pl.name} 猜中答案！`, 'success', 2200);
+            addGuessFeedItem(pl.name, `猜中了！（+${pts} 分）`, 'correct', 'fa-circle-check');
+            showToast(`${pl.name} 猜中答案！`, 'success', 2200);
 
             // 檢查是否所有在線非畫家玩家都猜中了
             const guessers = gameState.players.filter(p => p.id !== gameState.drawerId && p.online);
@@ -2220,8 +2269,9 @@
             }
             return { ok: true, correct: true, points: pts };
           } else {
+            const close = currentWordSecret ? isCloseGuess(guessRaw, currentWordSecret.word) : false;
             addGuessFeedItem(pl.name, guessRaw, 'guess');
-            return { ok: true, correct: false };
+            return { ok: true, correct: false, close };
           }
         }
 
@@ -2229,7 +2279,12 @@
       }
 
       function pickRandomWords(count = 3) {
-        const pool = [...wordBank].sort(() => Math.random() - 0.5);
+        let available = wordBank.filter(w => !usedWordsInGame.has(w.word));
+        if (available.length < count) {
+          usedWordsInGame.clear();
+          available = [...wordBank];
+        }
+        const pool = [...available].sort(() => Math.random() - 0.5);
         return pool.slice(0, Math.min(count, pool.length));
       }
 
@@ -2251,6 +2306,7 @@
         }
 
         gameState.gameId += 1;
+        usedWordsInGame.clear();
         gameState.players.forEach(p => {
           p.score = 0;
           p.guessedThisRound = false;
@@ -2272,7 +2328,15 @@
 
       function startNextRound() {
         clearRoundTimer();
-        if (gameState.currentRoundIdx >= roundQueue.length) {
+        // 自動跳過已被移除的玩家
+        while (
+          gameState.currentRoundIdx < roundQueue.length &&
+          !gameState.players.some(p => p.id === roundQueue[gameState.currentRoundIdx])
+        ) {
+          gameState.currentRoundIdx += 1;
+        }
+
+        if (gameState.currentRoundIdx >= roundQueue.length || gameState.players.length < 2) {
           gameState.phase = 'ended';
           gameState.drawerId = null;
           currentWordSecret = null;
@@ -2290,7 +2354,8 @@
         gameState.chooseTimeLeft = 15;
         currentWordSecret = null;
         currentStrokes = [];
-        hintRevealedIndex = -1;
+        revealedIndices = new Set();
+        hasRerolledThisRound = false;
         guessFeed = [];
         gameState.players.forEach(p => { p.guessedThisRound = false; });
 
@@ -2320,18 +2385,35 @@
         }, 1000);
       }
 
+      function revealOneMoreChar() {
+        if (!currentWordSecret) return false;
+        const chars = Array.from(currentWordSecret.word);
+        const unrevealed = [];
+        chars.forEach((ch, idx) => {
+          if (ch !== ' ' && !revealedIndices.has(idx)) unrevealed.push(idx);
+        });
+        // 至少保留 1 個字不揭露（除非只有 1 個字）
+        if (unrevealed.length <= 1 && chars.length > 1) return false;
+        if (unrevealed.length === 0) return false;
+        const pick = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+        revealedIndices.add(pick);
+        gameState.hintDisplay = buildHintDisplay(currentWordSecret.word, revealedIndices);
+        return true;
+      }
+
       function startDrawingWithWord(wordObj) {
         clearRoundTimer();
         currentWordSecret = { word: wordObj.word, category: wordObj.category || '綜合' };
+        usedWordsInGame.add(currentWordSecret.word);
         gameState.phase = 'drawing';
         gameState.wordLength = Array.from(currentWordSecret.word.replace(/\s+/g, '')).length;
         gameState.wordCategory = currentWordSecret.category;
-        gameState.hintDisplay = buildHintDisplay(currentWordSecret.word);
+        revealedIndices = new Set();
+        gameState.hintDisplay = buildHintDisplay(currentWordSecret.word, revealedIndices);
         gameState.timeLeft = gameState.settings.roundSeconds;
-        hintRevealedIndex = -1;
 
         const drawer = gameState.players.find(p => p.id === gameState.drawerId);
-        addGuessFeedItem('系統', `🎨 ${drawer?.name || '畫家'} 開始作畫！請搶答！`, 'system');
+        addGuessFeedItem('系統', `${drawer?.name || '畫家'} 開始作畫！請搶答！`, 'system', 'fa-palette');
 
         broadcastSync();
         sendSecretToDrawer();
@@ -2345,19 +2427,15 @@
 
           // 時間過半自動給 1 個提示字
           const halfTime = Math.floor(gameState.settings.roundSeconds / 2);
-          if (gameState.settings.autoHint && gameState.timeLeft === halfTime && hintRevealedIndex === -1 && currentWordSecret) {
-            const chars = Array.from(currentWordSecret.word);
-            if (chars.length >= 2) {
-              hintRevealedIndex = Math.floor(Math.random() * chars.length);
-              gameState.hintDisplay = buildHintDisplay(currentWordSecret.word, hintRevealedIndex);
-              addGuessFeedItem('系統', '💡 時間過半，已自動揭露 1 個提示字！', 'system');
+          if (gameState.settings.autoHint && gameState.timeLeft === halfTime && revealedIndices.size === 0 && currentWordSecret) {
+            if (revealOneMoreChar()) {
+              addGuessFeedItem('系統', '時間過半，已自動揭露 1 個提示字！', 'system', 'fa-lightbulb');
               broadcastSync();
             }
           }
 
           updateTimerUI();
           if (gameState.timeLeft % 5 === 0 && gameState.timeLeft > 0) {
-            // 每 5 秒輕量同步一次計時避免手機飄移
             for (const ch of channels) {
               ch.syncAct.send({ version: stateVersion, state: getPublicState() }).catch(() => {});
             }
@@ -2373,18 +2451,18 @@
         clearRoundTimer();
         gameState.phase = 'round_end';
         gameState.revealedAnswer = currentWordSecret ? `${currentWordSecret.word}` : '（無）';
-        addGuessFeedItem('系統', `${reasonText} 正確答案是：【${gameState.revealedAnswer}】`, 'system');
+        addGuessFeedItem('系統', `${reasonText} 正確答案是：【${gameState.revealedAnswer}】`, 'system', 'fa-flag-checkered');
         broadcastSync();
       }
 
       function giveManualHint() {
         if (gameState.phase !== 'drawing' || !currentWordSecret) return;
-        const chars = Array.from(currentWordSecret.word);
-        const idx = hintRevealedIndex === -1 ? 0 : (hintRevealedIndex + 1) % chars.length;
-        hintRevealedIndex = idx;
-        gameState.hintDisplay = buildHintDisplay(currentWordSecret.word, hintRevealedIndex);
-        addGuessFeedItem('系統', '💡 主持人給了一個提示字！', 'system');
-        broadcastSync();
+        if (revealOneMoreChar()) {
+          addGuessFeedItem('系統', '主持人給了一個提示字！', 'system', 'fa-lightbulb');
+          broadcastSync();
+        } else {
+          showToast('已揭露足夠提示字，無法再揭露更多！', 'info');
+        }
       }
 
       function resetGame() {
@@ -2474,11 +2552,12 @@
           return;
         }
         box.innerHTML = guessFeed.map(item => {
+          const iconHtml = item.icon ? `<i class="fa-solid ${escapeHtml(item.icon)}" style="margin-right: 5px;"></i>` : '';
           if (item.type === 'system') {
-            return `<div class="guess-msg system">${escapeHtml(item.text)}</div>`;
+            return `<div class="guess-msg system">${iconHtml}${escapeHtml(item.text)}</div>`;
           }
           if (item.type === 'correct') {
-            return `<div class="guess-msg correct"><strong>${escapeHtml(item.name)}</strong> ${escapeHtml(item.text)}</div>`;
+            return `<div class="guess-msg correct">${iconHtml}<strong>${escapeHtml(item.name)}</strong> ${escapeHtml(item.text)}</div>`;
           }
           return `<div class="guess-msg"><strong>${escapeHtml(item.name)}：</strong>${escapeHtml(item.text)}</div>`;
         }).join('');
@@ -2524,7 +2603,7 @@
         } else if (gameState.phase === 'choosing') {
           arenaPanel.classList.remove('hidden');
           overlay.classList.remove('hidden');
-          headline.textContent = `🎨 輪到「${drawer?.name || '畫家'}」選題`;
+          headline.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent-amber);"></i> 輪到「${escapeHtml(drawer?.name || '畫家')}」選題`;
           subtext.textContent = `第 ${gameState.currentRoundIdx + 1} / ${gameState.totalRounds} 題｜畫家正在手機挑選要畫的詞彙`;
           document.getElementById('host-overlay-title').textContent = `${drawer?.name || '畫家'} 正在選題...`;
           document.getElementById('host-overlay-desc').textContent = '畫家從手機挑選題目後就會立刻開始作畫！';
@@ -2540,7 +2619,7 @@
           });
         } else if (gameState.phase === 'drawing') {
           arenaPanel.classList.remove('hidden');
-          headline.textContent = `🖌️ 「${drawer?.name || '畫家'}」作畫中，快猜！`;
+          headline.innerHTML = `<i class="fa-solid fa-paintbrush" style="color: var(--accent-rose);"></i> 「${escapeHtml(drawer?.name || '畫家')}」作畫中，快猜！`;
           subtext.textContent = `大家請在手機輸入答案搶答，越早猜中分數越高！`;
           document.getElementById('host-round-badge').textContent = `第 ${gameState.currentRoundIdx + 1} / ${gameState.totalRounds} 題`;
           document.getElementById('host-category-badge').textContent = gameState.wordCategory || '綜合';
@@ -2555,7 +2634,7 @@
           document.getElementById('btn-end-round')?.addEventListener('click', () => endCurrentRound('主持人結束本回合！'));
         } else if (gameState.phase === 'round_end') {
           arenaPanel.classList.remove('hidden');
-          headline.textContent = `🎉 正確答案：【${gameState.revealedAnswer}】`;
+          headline.innerHTML = `<i class="fa-solid fa-circle-check" style="color: var(--accent-emerald);"></i> 正確答案：【${escapeHtml(gameState.revealedAnswer || '')}】`;
           subtext.textContent = '本回合結束！準備好就可以進入下一題。';
           document.getElementById('host-word-hint').textContent = gameState.revealedAnswer;
           const isLast = gameState.currentRoundIdx + 1 >= gameState.totalRounds;
@@ -2570,7 +2649,7 @@
           });
         } else if (gameState.phase === 'ended') {
           podiumPanel.classList.remove('hidden');
-          headline.textContent = '🏆 傳畫神大賽圓滿落幕！';
+          headline.innerHTML = `<i class="fa-solid fa-trophy" style="color: var(--accent-amber);"></i> 傳畫神大賽圓滿落幕！`;
           subtext.textContent = '恭喜各位神畫家與猜題王！可點擊「再玩一局」繼續同樂。';
           actionsEl.innerHTML = `
             <button class="btn btn-primary btn-lg" id="btn-play-again"><i class="fa-solid fa-rotate-right"></i> 原班人馬再玩一局</button>
@@ -2579,10 +2658,15 @@
 
           const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
           const podiumEl = document.getElementById('host-podium-grid');
+          const medalColors = ['#f59e0b', '#94a3b8', '#d97706'];
+          const rankLabels = ['第 1 名 冠軍', '第 2 名 亞軍', '第 3 名 季軍'];
           podiumEl.innerHTML = sorted.slice(0, 3).map((p, i) => `
             <div class="podium-card ${i === 0 ? 'rank-1' : ''}">
-              <div style="font-size: 2rem;">${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}</div>
-              <div style="font-weight: 900; font-size: 1.15rem; margin-top: 4px;">${escapeHtml(p.name)}</div>
+              <div style="font-size: 2rem; color: ${i === 0 ? '#b45309' : medalColors[i]};">
+                <i class="fa-solid ${i === 0 ? 'fa-crown' : 'fa-medal'}"></i>
+              </div>
+              <div style="font-size: 0.78rem; font-weight: 800; opacity: 0.8; margin-top: 2px;">${rankLabels[i]}</div>
+              <div style="font-weight: 900; font-size: 1.15rem; margin-top: 2px;">${escapeHtml(p.name)}</div>
               <div style="font-weight: 900; font-size: 1.4rem; margin-top: 4px;">${p.score} 分</div>
             </div>
           `).join('');
@@ -2610,12 +2694,12 @@
         grid.innerHTML = sorted.map((p, idx) => {
           const isDrawer = p.id === gameState.drawerId && (gameState.phase === 'choosing' || gameState.phase === 'drawing');
           const statusBadge = isDrawer
-            ? '<span class="badge badge-amber">🎨 作畫中</span>'
+            ? '<span class="badge badge-amber"><i class="fa-solid fa-paintbrush"></i> 作畫中</span>'
             : p.guessedThisRound
-              ? '<span class="badge badge-emerald">✅ 已猜中</span>'
+              ? '<span class="badge badge-emerald"><i class="fa-solid fa-circle-check"></i> 已猜中</span>'
               : p.online
-                ? '<span class="badge badge-cyan">在線</span>'
-                : '<span class="badge badge-rose">離線</span>';
+                ? '<span class="badge badge-cyan"><i class="fa-solid fa-signal"></i> 在線</span>'
+                : '<span class="badge badge-rose"><i class="fa-solid fa-plug-circle-xmark"></i> 離線</span>';
           return `
             <div class="player-card ${isDrawer ? 'is-drawer' : ''} ${p.guessedThisRound ? 'is-guessed' : ''} ${!p.online ? 'is-offline' : ''}">
               <div class="player-card-top">
@@ -2719,9 +2803,22 @@
         list.querySelectorAll('[data-kick-id]').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.kickId;
+            const wasDrawer = (id === gameState.drawerId) && (gameState.phase === 'choosing' || gameState.phase === 'drawing');
             gameState.players = gameState.players.filter(p => p.id !== id);
             renderRosterModal();
-            broadcastSync();
+            if (gameState.players.length < 2 && gameState.phase !== 'lobby' && gameState.phase !== 'ended') {
+              clearRoundTimer();
+              gameState.phase = 'ended';
+              gameState.drawerId = null;
+              showToast('玩家人數不足 2 人，對局已自動結算', 'info');
+              broadcastSync();
+            } else if (wasDrawer) {
+              showToast('已移除目前畫家，自動進入下一回合', 'info');
+              gameState.currentRoundIdx += 1;
+              startNextRound();
+            } else {
+              broadcastSync();
+            }
           });
         });
       }
@@ -2865,7 +2962,7 @@
           wordBank = [...formatted, ...wordBank];
           saveHostStorage();
           renderHostUI();
-          showToast(`✨ AI 成功生成 ${formatted.length} 題並加入題庫！`, 'success');
+          showToast(`AI 成功生成 ${formatted.length} 題並加入題庫！`, 'success');
         } catch (err) {
           showToast(`AI 出題失敗：${err.message}`, 'error', 4500);
         } finally {
@@ -3000,7 +3097,9 @@
 
       let nostrMod = null;
       let mqttMod = null;
+      let playerChannels = [];
       let activeChannel = null;
+      let heartbeatTimer = null;
       const pendingAcks = new Map();
 
       function updatePlayerConnUI(status, text) {
@@ -3018,10 +3117,15 @@
 
       async function connectToHost() {
         updatePlayerConnUI('connecting', '連線至大屏中...');
-        if (activeChannel) {
-          try { await activeChannel.room.leave(); } catch {}
-          activeChannel = null;
+        if (heartbeatTimer) {
+          clearInterval(heartbeatTimer);
+          heartbeatTimer = null;
         }
+        for (const ch of playerChannels) {
+          try { await ch.room.leave(); } catch {}
+        }
+        playerChannels = [];
+        activeChannel = null;
 
         if (!nostrMod) {
           nostrMod = await loadChannelModule(
@@ -3029,77 +3133,105 @@
             'https://esm.run/trystero@0.27.0'
           );
         }
+        if (!mqttMod) {
+          mqttMod = await loadChannelModule(
+            'https://cdn.jsdelivr.net/npm/@trystero-p2p/mqtt@0.27.0/+esm',
+            'https://esm.run/@trystero-p2p/mqtt@0.27.0'
+          );
+        }
 
-        const room = nostrMod.joinRoom({ appId: APP_ID_NOSTR, identity: 'none' }, roomId);
-        const syncAct = room.makeAction('sync');
-        const helloAct = room.makeAction('hello');
-        const ackAct = room.makeAction('ack');
-        const pingAct = room.makeAction('ping');
-        const pongAct = room.makeAction('pong');
-        const actAct = room.makeAction('act');
-        const cardAct = room.makeAction('card');
-        const drawAct = room.makeAction('draw');
+        const configs = [
+          { name: 'main', mod: nostrMod, appId: APP_ID_NOSTR },
+          { name: 'backup', mod: mqttMod, appId: APP_ID_MQTT }
+        ];
 
-        activeChannel = { room, syncAct, helloAct, ackAct, pingAct, pongAct, actAct, cardAct, drawAct };
+        for (const cfg of configs) {
+          const room = cfg.mod.joinRoom({ appId: cfg.appId, identity: 'none' }, roomId);
+          const syncAct = room.makeAction('sync');
+          const helloAct = room.makeAction('hello');
+          const ackAct = room.makeAction('ack');
+          const pingAct = room.makeAction('ping');
+          const pongAct = room.makeAction('pong');
+          const actAct = room.makeAction('act');
+          const cardAct = room.makeAction('card');
+          const drawAct = room.makeAction('draw');
 
-        const sendHello = () => {
-          const cleanName = nameInput.value.trim();
-          helloAct.send({ participantId, name: cleanName || undefined }).catch(() => {});
-        };
+          const chObj = { name: cfg.name, room, syncAct, helloAct, ackAct, pingAct, pongAct, actAct, cardAct, drawAct };
+          playerChannels.push(chObj);
+          if (!activeChannel) activeChannel = chObj;
 
-        room.onPeerJoin(() => {
-          updatePlayerConnUI('online', '已連線大屏');
-          sendHello();
-        });
+          const sendHello = () => {
+            const cleanName = nameInput.value.trim();
+            helloAct.send({ participantId, name: cleanName || undefined }).catch(() => {});
+          };
 
-        syncAct.onMessage((payload) => {
-          if (!payload || !payload.state) return;
-          const prevPhase = hostState?.phase;
-          const prevRound = hostState?.currentRoundIdx;
-          hostState = payload.state;
-          updatePlayerConnUI('online', '已連線大屏');
-          if (prevPhase !== hostState.phase || prevRound !== hostState.currentRoundIdx) {
-            if (hostState.phase === 'choosing' || hostState.phase === 'lobby') {
-              previewStrokes = [];
-              localStrokes = [];
+          room.onPeerJoin(() => {
+            activeChannel = chObj;
+            updatePlayerConnUI('online', '已連線大屏');
+            sendHello();
+          });
+
+          syncAct.onMessage((payload) => {
+            if (!payload || !payload.state) return;
+            activeChannel = chObj;
+            const prevPhase = hostState?.phase;
+            const prevRound = hostState?.currentRoundIdx;
+            hostState = payload.state;
+            updatePlayerConnUI('online', '已連線大屏');
+            if (prevPhase !== hostState.phase || prevRound !== hostState.currentRoundIdx) {
+              if (hostState.phase === 'choosing' || hostState.phase === 'lobby') {
+                previewStrokes = [];
+                localStrokes = [];
+              }
+              if (
+                hostState.drawerId === participantId &&
+                (hostState.phase === 'choosing' || hostState.phase === 'drawing') &&
+                (!drawerSecret || drawerSecret.gameId !== hostState.gameId || drawerSecret.roundIdx !== hostState.currentRoundIdx)
+              ) {
+                sendAction('requestSecret');
+              }
+              renderPlayerStage();
+            } else {
+              updatePlayerDynamicFields();
             }
+          });
+
+          cardAct.onMessage((payload) => {
+            if (!payload) return;
+            activeChannel = chObj;
+            drawerSecret = payload;
             renderPlayerStage();
-          } else {
-            updatePlayerDynamicFields();
+          });
+
+          drawAct.onMessage((packet) => {
+            if (!packet) return;
+            if (packet.type === 'stroke' && packet.stroke) {
+              upsertStroke(previewStrokes, packet.stroke);
+              renderStrokesToCanvas(document.getElementById('player-preview-canvas'), previewStrokes);
+            } else if (packet.type === 'snapshot' && Array.isArray(packet.strokes)) {
+              previewStrokes = packet.strokes;
+              renderStrokesToCanvas(document.getElementById('player-preview-canvas'), previewStrokes);
+            } else if (packet.type === 'clear') {
+              previewStrokes = [];
+              renderStrokesToCanvas(document.getElementById('player-preview-canvas'), previewStrokes);
+            }
+          });
+
+          ackAct.onMessage((res) => {
+            if (res && res.msgId && pendingAcks.has(res.msgId)) {
+              const resolver = pendingAcks.get(res.msgId);
+              pendingAcks.delete(res.msgId);
+              resolver(res);
+            }
+          });
+
+          sendHello();
+        }
+
+        heartbeatTimer = setInterval(() => {
+          for (const ch of playerChannels) {
+            ch.pingAct.send({ participantId, ts: Date.now() }).catch(() => {});
           }
-        });
-
-        cardAct.onMessage((payload) => {
-          if (!payload) return;
-          drawerSecret = payload;
-          renderPlayerStage();
-        });
-
-        drawAct.onMessage((packet) => {
-          if (!packet) return;
-          if (packet.type === 'stroke' && packet.stroke) {
-            upsertStroke(previewStrokes, packet.stroke);
-            renderStrokesToCanvas(document.getElementById('player-preview-canvas'), previewStrokes);
-          } else if (packet.type === 'snapshot' && Array.isArray(packet.strokes)) {
-            previewStrokes = packet.strokes;
-            renderStrokesToCanvas(document.getElementById('player-preview-canvas'), previewStrokes);
-          } else if (packet.type === 'clear') {
-            previewStrokes = [];
-            renderStrokesToCanvas(document.getElementById('player-preview-canvas'), previewStrokes);
-          }
-        });
-
-        ackAct.onMessage((res) => {
-          if (res && res.msgId && pendingAcks.has(res.msgId)) {
-            const resolver = pendingAcks.get(res.msgId);
-            pendingAcks.delete(res.msgId);
-            resolver(res);
-          }
-        });
-
-        sendHello();
-        setInterval(() => {
-          if (activeChannel) pingAct.send({ participantId, ts: Date.now() }).catch(() => {});
         }, 8000);
       }
 
@@ -3164,7 +3296,7 @@
         if (hostState.phase === 'lobby') {
           card.innerHTML = `
             <div style="text-align: center; padding: 20px 8px;">
-              <div style="font-size: 2.6rem; margin-bottom: 8px;">🎨</div>
+              <div style="font-size: 2.6rem; margin-bottom: 10px; color: #ff6b4a;"><i class="fa-solid fa-palette"></i></div>
               <div style="font-size: 1.2rem; font-weight: 900;">已進入傳畫神大廳！</div>
               <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 6px;">
                 目前共有 <strong>${hostState.players.length}</strong> 位玩家集結，請等待大屏主持人按下開始遊戲。
@@ -3176,23 +3308,29 @@
 
         if (hostState.phase === 'choosing') {
           if (isDrawer) {
-            const choices = drawerSecret?.choices || [];
+            const validSecret = drawerSecret && drawerSecret.gameId === hostState.gameId && drawerSecret.roundIdx === hostState.currentRoundIdx;
+            const choices = validSecret ? (drawerSecret.choices || []) : [];
+            const hasRerolled = validSecret ? Boolean(drawerSecret.hasRerolled) : false;
             card.innerHTML = `
               <div class="panel-header" style="margin-bottom: 10px;">
-                <div class="panel-title"><i class="fa-solid fa-wand-sparkles"></i> 輪到你當神畫家！</div>
+                <div class="panel-title"><i class="fa-solid fa-wand-magic-sparkles"></i> 輪到你當神畫家！</div>
                 <span class="badge badge-amber" id="player-timer-text">${hostState.chooseTimeLeft}s</span>
               </div>
               <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">請從以下 3 個題目中挑選一個來畫：</div>
               <div style="display: flex; flex-direction: column; gap: 10px;">
-                ${choices.map((c, idx) => `
+                ${choices.length > 0 ? choices.map((c, idx) => `
                   <div class="word-choice-card" data-choice-idx="${idx}">
                     <strong style="font-size: 1.1rem;">${escapeHtml(c.word)}</strong>
                     <span class="badge badge-cyan">${escapeHtml(c.category || '綜合')}</span>
                   </div>
-                `).join('')}
+                `).join('') : `
+                  <div style="text-align: center; padding: 18px; color: var(--text-muted);">
+                    <i class="fa-solid fa-spinner fa-spin"></i> 正在載入題目選項...
+                  </div>
+                `}
               </div>
-              <button class="btn btn-outline btn-sm" id="btn-reroll-choices" style="width: 100%; margin-top: 12px;">
-                <i class="fa-solid fa-shuffle"></i> 換一批題目
+              <button class="btn btn-outline btn-sm" id="btn-reroll-choices" style="width: 100%; margin-top: 12px;" ${hasRerolled ? 'disabled' : ''}>
+                <i class="fa-solid fa-shuffle"></i> ${hasRerolled ? '本回合已換過題目' : '換一批題目（限 1 次）'}
               </button>
             `;
             card.querySelectorAll('[data-choice-idx]').forEach(el => {
@@ -3204,7 +3342,7 @@
           } else {
             card.innerHTML = `
               <div style="text-align: center; padding: 24px 10px;">
-                <div style="font-size: 2.5rem; margin-bottom: 8px;">🤔</div>
+                <div style="font-size: 2.5rem; margin-bottom: 10px; color: var(--accent-amber);"><i class="fa-solid fa-lightbulb"></i></div>
                 <div style="font-size: 1.15rem; font-weight: 900;">「${escapeHtml(drawer?.name || '畫家')}」正在選題中...</div>
                 <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 6px;">準備好搶答了嗎？越快猜中分數越高！</div>
               </div>
@@ -3215,7 +3353,8 @@
 
         if (hostState.phase === 'drawing') {
           if (isDrawer) {
-            const secretWord = drawerSecret?.secretWord?.word || '載入中...';
+            const validSecret = drawerSecret && drawerSecret.gameId === hostState.gameId && drawerSecret.roundIdx === hostState.currentRoundIdx;
+            const secretWord = validSecret ? (drawerSecret?.secretWord?.word || '載入中...') : '載入中...';
             const colors = ['#232533', '#ef4444', '#f97316', '#eab308', '#22c55e', '#0ea5e9', '#6366f1', '#ec4899', '#8b5cf6', '#92400e'];
             card.innerHTML = `
               <div class="secret-word-banner">
@@ -3253,7 +3392,7 @@
           } else {
             card.innerHTML = `
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                <span class="badge badge-amber">🎨 ${escapeHtml(drawer?.name || '畫家')} 作畫中</span>
+                <span class="badge badge-amber"><i class="fa-solid fa-paintbrush"></i> ${escapeHtml(drawer?.name || '畫家')} 作畫中</span>
                 <span class="timer-pill" id="player-timer-text" style="font-size: 0.9rem; padding: 3px 10px;">${hostState.timeLeft}s</span>
               </div>
 
@@ -3269,7 +3408,7 @@
 
               ${me.guessedThisRound ? `
                 <div style="padding: 16px; border-radius: 14px; background: #d1fae5; color: #064e3b; border: 2px solid var(--border-ink); text-align: center; font-weight: 900;">
-                  🎉 太神啦！你已經猜中本題了！目前總分：${me.score} 分
+                  <i class="fa-solid fa-circle-check"></i> 太神啦！你已經猜中本題了！目前總分：${me.score} 分
                 </div>
               ` : `
                 <form id="player-guess-form" style="display: flex; gap: 8px;">
@@ -3293,9 +3432,11 @@
                 inp.value = '';
                 const res = await sendAction('guess', { text: val });
                 if (res.correct) {
-                  showToast(`🎉 猜中了！+${res.points} 分`, 'success');
+                  showToast(`猜中了！+${res.points} 分`, 'success');
+                } else if (res.close) {
+                  showToast(`「${val}」很接近了！再想想！`, 'info', 2000);
                 } else if (res.ok) {
-                  showToast(`「${val}」不是答案，再接再厲！`, 'info', 1500);
+                  showToast(`「${val}」不是答案，再接再厲！`, 'info', 1400);
                 }
               });
             }
@@ -3320,8 +3461,8 @@
           const myRank = sorted.findIndex(p => p.id === participantId) + 1;
           card.innerHTML = `
             <div style="text-align: center; padding: 20px 8px;">
-              <div style="font-size: 2.8rem;">🏆</div>
-              <div style="font-size: 1.3rem; font-weight: 900; margin-top: 4px;">遊戲結束！</div>
+              <div style="font-size: 2.8rem; color: var(--accent-amber);"><i class="fa-solid fa-trophy"></i></div>
+              <div style="font-size: 1.3rem; font-weight: 900; margin-top: 6px;">遊戲結束！</div>
               <div style="font-size: 1.05rem; font-weight: 800; margin-top: 8px;">
                 你的最終成績：第 <strong>${myRank || '-'}</strong> 名（<strong>${me.score}</strong> 分）
               </div>
@@ -3342,16 +3483,15 @@
 
         function getNormPos(e) {
           const rect = canvas.getBoundingClientRect();
-          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
           return [
-            Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
-            Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+            Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+            Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
           ];
         }
 
-        function startDraw(e) {
+        canvas.addEventListener('pointerdown', (e) => {
           e.preventDefault();
+          canvas.setPointerCapture(e.pointerId);
           drawing = true;
           const pt = getNormPos(e);
           activeStroke = {
@@ -3362,9 +3502,9 @@
           };
           localStrokes.push(activeStroke);
           renderStrokesToCanvas(canvas, localStrokes);
-        }
+        });
 
-        function moveDraw(e) {
+        canvas.addEventListener('pointermove', (e) => {
           if (!drawing || !activeStroke) return;
           e.preventDefault();
           const pt = getNormPos(e);
@@ -3383,11 +3523,14 @@
               stroke: activeStroke
             }).catch(() => {});
           }
-        }
+        });
 
-        function endDraw() {
+        function finishStroke(e) {
           if (!drawing || !activeStroke) return;
           drawing = false;
+          if (e && canvas.hasPointerCapture(e.pointerId)) {
+            canvas.releasePointerCapture(e.pointerId);
+          }
           if (activeChannel) {
             activeChannel.drawAct.send({
               type: 'stroke',
@@ -3398,12 +3541,8 @@
           activeStroke = null;
         }
 
-        canvas.addEventListener('mousedown', startDraw);
-        window.addEventListener('mousemove', moveDraw);
-        window.addEventListener('mouseup', endDraw);
-        canvas.addEventListener('touchstart', startDraw, { passive: false });
-        canvas.addEventListener('touchmove', moveDraw, { passive: false });
-        window.addEventListener('touchend', endDraw);
+        canvas.addEventListener('pointerup', finishStroke);
+        canvas.addEventListener('pointercancel', finishStroke);
 
         // 工具列綁定
         document.querySelectorAll('.color-swatch').forEach(btn => {
