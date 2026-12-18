@@ -1,0 +1,3451 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>傳畫神DrawGuessShen</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    :root {
+      /* 預設：可愛桌遊派對奶油風（Light Party Mode） */
+      --bg-body: #faf6ee;
+      --bg-dot: #e5dccb;
+      --bg-header: rgba(250, 246, 238, 0.94);
+      --bg-pill: #ffffff;
+      --bg-panel: #ffffff;
+      --bg-card: #fffdf7;
+      --bg-card-hover: #fff4cc;
+      --bg-hero: #ffe066;
+      --bg-input: #ffffff;
+      --bg-soft: #f7f1e3;
+      --bg-btn: #ffffff;
+      --bg-toast: #ffffff;
+      --bg-qr-card: #ffffff;
+      --bg-qr-header: #ffe066;
+      --bg-footer: #f5efe2;
+      --bg-secret-card: #ffe066;
+      --border-ink: #232533;
+      --border-subtle: #232533;
+      --border-glow: #232533;
+      --hard-shadow: 4px 4px 0 #232533;
+      --hard-shadow-sm: 2px 2px 0 #232533;
+      --text-main: #232533;
+      --text-muted: #5c6078;
+      --text-clue: #232533;
+      --accent-cyan: #0ea5e9;
+      --accent-indigo: #6366f1;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #ff5c4d;
+      --accent-violet: #a855f7;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    body.theme-dark {
+      /* 深色派對夜晚風（Dark Party Mode） */
+      --bg-body: #181a27;
+      --bg-dot: #262a3d;
+      --bg-header: rgba(24, 26, 39, 0.92);
+      --bg-pill: #23263a;
+      --bg-panel: #23263a;
+      --bg-card: #2a2e45;
+      --bg-card-hover: #343957;
+      --bg-hero: #3b3520;
+      --bg-input: #191c2b;
+      --bg-soft: #1d2031;
+      --bg-btn: #2d324d;
+      --bg-toast: #23263a;
+      --bg-qr-card: #23263a;
+      --bg-qr-header: #2f3450;
+      --bg-footer: #141622;
+      --bg-secret-card: #2c2847;
+      --border-ink: #0c0d14;
+      --border-subtle: #454b6e;
+      --border-glow: #fbbf24;
+      --hard-shadow: 4px 4px 0 #0c0d14;
+      --hard-shadow-sm: 2px 2px 0 #0c0d14;
+      --text-main: #f8fafc;
+      --text-muted: #a6adc8;
+      --text-clue: #f1f5f9;
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-violet: #c084fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-body);
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      color: var(--text-main);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 頂部標題列 */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--bg-header);
+      backdrop-filter: blur(10px);
+      border-bottom: 2.5px solid var(--border-ink);
+      padding: 12px 22px;
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: #ff6b4a;
+      border: 2.5px solid var(--border-ink);
+      box-shadow: var(--hard-shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      color: #fff;
+      flex-shrink: 0;
+      transform: rotate(-4deg);
+    }
+
+    .brand-title h1 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: var(--text-main);
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--bg-pill);
+      border: 2px solid var(--border-ink);
+      box-shadow: var(--hard-shadow-sm);
+      color: var(--text-main);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      border: 1.5px solid var(--border-ink);
+    }
+
+    .status-dot.online { background: var(--accent-emerald); }
+    .status-dot.offline { background: var(--accent-rose); }
+
+    /* 主內容區 */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1320px;
+      margin: 20px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 可愛桌遊卡片與按鈕 */
+    .panel {
+      background: var(--bg-panel);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--hard-shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .panel-title i {
+      color: #ff6b4a;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-ink);
+      box-shadow: var(--hard-shadow-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      background: var(--bg-btn);
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--border-ink);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--border-ink);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #232533;
+      color: #ffe066;
+    }
+    body.theme-dark .btn-primary {
+      background: #ffe066;
+      color: #232533;
+    }
+
+    .btn-success { background: #34d399; color: #14281d; }
+    .btn-warning { background: #ffe066; color: #232533; }
+    .btn-danger { background: #ff6b4a; color: #ffffff; }
+    .btn-outline { background: var(--bg-btn); color: var(--text-main); }
+
+    .btn-danger-confirm {
+      background: #e11d48;
+      color: #ffffff;
+      animation: pulseConfirm 0.6s infinite alternate;
+    }
+
+    @keyframes pulseConfirm {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+    .btn-lg { padding: 12px 22px; font-size: 1rem; }
+
+    /* 表單元素 */
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-ink);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-family: inherit;
+      font-weight: 600;
+      outline: none;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      box-shadow: 0 0 0 3px rgba(255, 224, 102, 0.55);
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* 頁面內建提示氣泡 */
+    #toast-container {
+      position: fixed;
+      top: 76px;
+      right: 20px;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: min(360px, calc(100vw - 40px));
+    }
+
+    .inline-toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-toast);
+      border: 2.5px solid var(--border-ink);
+      box-shadow: var(--hard-shadow);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 700;
+      animation: slideInRight 0.22s ease;
+    }
+
+    .inline-toast.toast-error { background: #ffe4e6; color: #881337; }
+    body.theme-dark .inline-toast.toast-error { background: #4c1d24; color: #fecdd3; }
+    .inline-toast.toast-success { background: #d1fae5; color: #064e3b; }
+    body.theme-dark .inline-toast.toast-success { background: #143a2e; color: #a7f3d0; }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* 主控端：雙欄佈局 */
+    .host-grid {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .settings-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg-soft);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #ff6b4a;
+      cursor: pointer;
+    }
+
+    /* 題庫快速卡 */
+    .word-quick-card {
+      background: var(--bg-hero);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1.5px solid var(--border-ink);
+    }
+
+    .badge-cyan { background: #e0f2fe; color: #0369a1; }
+    .badge-emerald { background: #d1fae5; color: #065f46; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-rose { background: #ffe4e6; color: #9f1239; }
+    .badge-violet { background: #f3e8ff; color: #6b21a8; }
+
+    body.theme-dark .badge-cyan { background: #0c4a6e; color: #7dd3fc; }
+    body.theme-dark .badge-emerald { background: #064e3b; color: #6ee7b7; }
+    body.theme-dark .badge-amber { background: #78350f; color: #fcd34d; }
+    body.theme-dark .badge-rose { background: #881337; color: #fda4af; }
+    body.theme-dark .badge-violet { background: #581c87; color: #d8b4fe; }
+
+    /* 階段進度條 */
+    .phase-stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .phase-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--bg-soft);
+      border: 2px solid var(--border-ink);
+      color: var(--text-muted);
+    }
+
+    .phase-step.active {
+      background: #ffe066;
+      color: #232533;
+      box-shadow: var(--hard-shadow-sm);
+    }
+
+    .phase-step.done {
+      background: #34d399;
+      color: #14281d;
+    }
+
+    /* 大屏畫布與聊天彈幕雙欄 */
+    .stage-arena {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .canvas-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hint-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--bg-hero);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      color: #232533;
+      flex-wrap: wrap;
+    }
+
+    body.theme-dark .hint-banner {
+      color: #f8fafc;
+    }
+
+    .hint-word-slots {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #232533;
+      border: 2px solid var(--border-ink);
+      font-size: 1.05rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-pill.urgent {
+      background: #ff6b4a;
+      color: #ffffff;
+      animation: pulseConfirm 0.5s infinite alternate;
+    }
+
+    .timer-progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 2px solid var(--border-ink);
+      overflow: hidden;
+    }
+
+    .timer-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #34d399, #0ea5e9);
+      transition: width 0.3s linear;
+    }
+
+    .timer-progress-fill.urgent {
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+    }
+
+    .canvas-board {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #ffffff;
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--hard-shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .canvas-board canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-overlay-badge {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 253, 247, 0.88);
+      color: #232533;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
+    }
+
+    /* 即時猜題彈幕聊天室 */
+    .guess-feed-box {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-soft);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      min-height: 360px;
+      max-height: 520px;
+    }
+
+    .guess-feed-header {
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border-bottom: 2px solid var(--border-ink);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .guess-feed-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .guess-msg {
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-ink);
+      font-size: 0.86rem;
+      word-break: break-word;
+      animation: slideInRight 0.18s ease;
+    }
+
+    .guess-msg.correct {
+      background: #d1fae5;
+      color: #064e3b;
+      font-weight: 800;
+    }
+    body.theme-dark .guess-msg.correct {
+      background: #064e3b;
+      color: #a7f3d0;
+    }
+
+    .guess-msg.system {
+      background: #fef3c7;
+      color: #78350f;
+      font-weight: 700;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    body.theme-dark .guess-msg.system {
+      background: #451a03;
+      color: #fde68a;
+    }
+
+    /* 玩家卡片牆 */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .player-card {
+      background: var(--bg-card);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--hard-shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+
+    .player-card.is-drawer {
+      background: #fff4cc;
+      border-color: #f59e0b;
+    }
+    body.theme-dark .player-card.is-drawer {
+      background: #3b3520;
+    }
+
+    .player-card.is-guessed {
+      background: #d1fae5;
+    }
+    body.theme-dark .player-card.is-guessed {
+      background: #143a2e;
+    }
+
+    .player-card.is-offline {
+      opacity: 0.6;
+    }
+
+    .player-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .player-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player-score {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--accent-indigo);
+    }
+
+    /* 頒獎台 */
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .podium-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--border-ink);
+      box-shadow: var(--hard-shadow-sm);
+      text-align: center;
+      background: var(--bg-card);
+    }
+
+    .podium-card.rank-1 {
+      background: #ffe066;
+      color: #232533;
+      transform: translateY(-4px);
+    }
+
+    /* 參與者手機端樣式 */
+    .player-shell {
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .player-conn-bar {
+      background: var(--bg-panel);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--hard-shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-conn-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-name-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* 手機畫家畫板工具列 */
+    .draw-canvas-container {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #ffffff;
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--hard-shadow-sm);
+      overflow: hidden;
+      touch-action: none;
+      position: relative;
+    }
+
+    .draw-canvas-container canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid var(--border-ink);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .color-swatch.active {
+      transform: scale(1.2);
+      box-shadow: 0 0 0 3px #ffe066;
+    }
+
+    .brush-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .brush-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid var(--border-ink);
+      background: var(--bg-btn);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .brush-btn.active {
+      background: #ffe066;
+      color: #232533;
+    }
+
+    .word-choice-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--border-ink);
+      background: var(--bg-card);
+      box-shadow: var(--hard-shadow-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .word-choice-card:hover {
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+    }
+
+    .secret-word-banner {
+      background: var(--bg-secret-card);
+      border: 2.5px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* 懸浮掃碼球與無遮罩 QR 小卡 */
+    #scan-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 1050;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 3px solid var(--border-ink);
+      background: #ffe066;
+      color: #232533;
+      box-shadow: var(--hard-shadow);
+      font-size: 1.6rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+
+    #scan-fab:hover {
+      transform: scale(1.06);
+    }
+
+    .fab-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #ff6b4a;
+      color: #fff;
+      border: 2px solid var(--border-ink);
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fab-bubble {
+      position: absolute;
+      right: 74px;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 2px solid var(--border-ink);
+      box-shadow: var(--hard-shadow-sm);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    #qr-float-card {
+      position: fixed;
+      right: 22px;
+      bottom: 96px;
+      z-index: 1060;
+      width: 310px;
+      background: var(--bg-qr-card);
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--hard-shadow);
+      overflow: hidden;
+    }
+
+    #qr-float-card.qr-large {
+      width: 390px;
+    }
+
+    .qr-card-header {
+      background: var(--bg-qr-header);
+      padding: 10px 14px;
+      border-bottom: 2.5px solid var(--border-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .qr-card-title {
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .qr-card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #qr-code-box {
+      padding: 10px;
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .qr-room-info {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .qr-room-code {
+      font-family: monospace;
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--accent-rose);
+    }
+
+    .qr-privacy-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .qr-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    /* 彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(15, 17, 26, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      background: var(--bg-panel);
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--hard-shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 2px solid var(--border-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-soft);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+    }
+
+    /* 左下角吉祥物 */
+    #mascot-widget {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 1040;
+      width: 160px;
+      height: 160px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #mascot-widget:active { cursor: grabbing; }
+
+    #mascot-widget img, #mascot-widget .mascot-fallback {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      transition: transform 0.2s ease;
+    }
+
+    .mascot-fallback {
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-size: 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid var(--border-ink);
+    }
+
+    #mascot-widget:hover img,
+    #mascot-widget:hover .mascot-fallback {
+      animation: neonGlow 1.6s linear infinite, mascotShake 0.42s ease-in-out infinite;
+    }
+
+    @keyframes neonGlow {
+      0% { filter: drop-shadow(0 0 8px #ff0080) drop-shadow(0 0 16px #ff0080); }
+      25% { filter: drop-shadow(0 0 10px #00e5ff) drop-shadow(0 0 18px #00e5ff); }
+      50% { filter: drop-shadow(0 0 10px #39ff14) drop-shadow(0 0 18px #39ff14); }
+      75% { filter: drop-shadow(0 0 10px #ffe600) drop-shadow(0 0 18px #ffe600); }
+      100% { filter: drop-shadow(0 0 8px #ff0080) drop-shadow(0 0 16px #ff0080); }
+    }
+
+    @keyframes mascotShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.06); }
+      25% { transform: translate(-2px, -2px) rotate(-4deg) scale(1.08); }
+      50% { transform: translate(2px, 1px) rotate(3deg) scale(1.08); }
+      75% { transform: translate(-1px, 2px) rotate(-2deg) scale(1.07); }
+    }
+
+    /* Gemini AI 出題區塊樣式 */
+    .ai-box {
+      background: var(--bg-soft);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ai-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .guide-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      background: var(--bg-soft);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+    }
+
+    .guide-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffe066;
+      border: 2px solid var(--border-ink);
+      color: #232533;
+      font-weight: 900;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 頁尾 */
+    .app-footer {
+      margin-top: auto;
+      padding: 18px 16px 14px;
+      text-align: center;
+      border-top: 2.5px solid var(--border-ink);
+      background: var(--bg-footer);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fb-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: #1877f2;
+      border: 2px solid var(--border-ink);
+      box-shadow: var(--hard-shadow-sm);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .fb-link:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    body.theme-dark .fb-link {
+      background: #2563eb;
+      border-color: #60a5fa;
+    }
+
+    .copyright {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* RWD 響應式調整 */
+    @media (max-width: 1024px) {
+      .host-grid { grid-template-columns: 1fr; }
+      .stage-arena { grid-template-columns: 1fr; }
+      .guess-feed-box { max-height: 280px; min-height: 200px; }
+    }
+
+    @media (max-width: 640px) {
+      body { padding-bottom: 84px; }
+      .app-header { padding: 12px 14px; }
+      .brand-title h1 { font-size: 1.18rem; }
+      .main-container { padding: 0 12px; margin: 14px auto; }
+      .panel { padding: 14px; }
+      #mascot-widget { width: 112px; height: 112px; bottom: 12px; left: 12px; }
+      #scan-fab { width: 54px; height: 54px; bottom: 16px; right: 16px; font-size: 1.35rem; }
+      #qr-float-card { right: 12px; bottom: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部標題列 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-title">
+        <div class="brand-icon"><i class="fa-solid fa-palette"></i></div>
+        <div>
+          <h1>傳畫神DrawGuessShen</h1>
+          <div class="brand-subtitle" id="mode-subtitle">大屏主控端｜掃碼即連・即時你畫我猜</div>
+        </div>
+      </div>
+      <div class="header-badges">
+        <button class="btn btn-outline btn-sm" id="btn-theme-toggle" title="切換明暗模式" style="border-radius: 999px; padding: 6px 12px;">
+          <i class="fa-solid fa-moon" id="theme-toggle-icon"></i>
+          <span id="theme-toggle-text">深色模式</span>
+        </button>
+        <div class="status-pill" id="header-conn-pill">
+          <span class="status-dot" id="header-conn-dot"></span>
+          <span id="header-conn-text">正在建立即時房間...</span>
+        </div>
+        <div class="status-pill hidden" id="header-room-pill">
+          <i class="fa-solid fa-door-open" style="color: var(--accent-cyan);"></i>
+          <span>房號：<strong id="header-room-code">----</strong></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 頁面內建提示容器 -->
+  <div id="toast-container"></div>
+
+  <!-- 主內容區 -->
+  <main class="main-container">
+    <!-- ==================== 主控端（大屏）介面 ==================== -->
+    <section id="host-view" class="hidden">
+      <div class="host-grid">
+        <!-- 左欄：題庫設定與遊戲參數 -->
+        <aside class="panel">
+          <div class="panel-header">
+            <div class="panel-title"><i class="fa-solid fa-sliders"></i> 對局設定與題庫</div>
+            <button class="btn btn-outline btn-sm" id="btn-open-bank"><i class="fa-solid fa-book-open"></i> 題庫 (<span id="bank-count-label">0</span>)</button>
+          </div>
+
+          <div class="settings-group">
+            <!-- 快速新增題目 -->
+            <div class="word-quick-card">
+              <div style="font-size: 0.88rem; font-weight: 800; color: #232533; display: flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-plus-circle"></i> 快速新增自訂題目
+              </div>
+              <div class="two-col">
+                <input type="text" class="input-field" id="input-new-word" placeholder="詞彙（如：珍珠奶茶）" maxlength="16" style="font-size: 0.85rem; padding: 7px 10px;" />
+                <input type="text" class="input-field" id="input-new-cat" placeholder="分類（如：美食）" maxlength="10" style="font-size: 0.85rem; padding: 7px 10px;" />
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-add-word" style="width: 100%;">
+                <i class="fa-solid fa-bookmark"></i> 加入你畫我猜題庫
+              </button>
+            </div>
+
+            <!-- Gemini AI 智慧出題區 -->
+            <div class="ai-box">
+              <div class="ai-box-header">
+                <span><i class="fa-solid fa-wand-magic-sparkles"></i> Gemini AI 智慧出題</span>
+                <button class="btn btn-outline btn-sm" id="btn-open-gemini-guide" style="padding: 3px 9px; font-size: 0.76rem;">
+                  <i class="fa-solid fa-circle-question"></i> 如何取得 Key
+                </button>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <input type="password" class="input-field" id="input-gemini-key" placeholder="貼上 Gemini API Key（僅存於本臺）" style="font-size: 0.82rem; padding: 7px 10px;" />
+                <button class="btn btn-outline btn-sm" id="btn-toggle-key-vis" title="顯示或隱藏金鑰"><i class="fa-solid fa-eye"></i></button>
+              </div>
+              <div class="two-col">
+                <input type="text" class="input-field" id="input-ai-topic" placeholder="主題（如：動漫、夜市）" maxlength="30" style="font-size: 0.82rem; padding: 7px 10px;" />
+                <select class="select-field" id="select-ai-count" style="font-size: 0.82rem; padding: 7px 10px;">
+                  <option value="5">產出 5 題</option>
+                  <option value="10" selected>產出 10 題</option>
+                  <option value="15">產出 15 題</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-ai-generate" style="width: 100%;">
+                <i class="fa-solid fa-sparkles"></i> AI 生成並加入題庫
+              </button>
+            </div>
+
+            <div class="two-col">
+              <div>
+                <label class="form-label" for="select-round-sec">每回合時間</label>
+                <select class="select-field" id="select-round-sec">
+                  <option value="60">60 秒</option>
+                  <option value="75" selected>75 秒</option>
+                  <option value="90">90 秒</option>
+                  <option value="120">120 秒</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="select-total-loops">每人作畫輪數</label>
+                <select class="select-field" id="select-total-loops">
+                  <option value="1" selected>每人畫 1 次</option>
+                  <option value="2">每人畫 2 次</option>
+                  <option value="3">每人畫 3 次</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="switch-row">
+              <span><i class="fa-solid fa-lightbulb" style="color: var(--accent-amber);"></i> 時間過半自動揭露 1 個提示字</span>
+              <input type="checkbox" id="chk-auto-hint" checked />
+            </div>
+
+            <div class="switch-row">
+              <span><i class="fa-solid fa-mobile-screen" style="color: var(--accent-cyan);"></i> 手機端同步顯示畫布預覽</span>
+              <input type="checkbox" id="chk-mobile-preview" checked />
+            </div>
+
+            <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 2px 0;" />
+
+            <!-- 資料可攜性：匯出/匯入 JSON 與重置 -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <button class="btn btn-outline btn-sm" id="btn-export-json"><i class="fa-solid fa-file-export"></i> 匯出題庫</button>
+              <label class="btn btn-outline btn-sm" style="margin: 0; cursor: pointer;">
+                <i class="fa-solid fa-file-import"></i> 匯入題庫
+                <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <button class="btn btn-outline btn-sm" id="btn-reset-game"><i class="fa-solid fa-rotate-left"></i> 重置本局</button>
+              <button class="btn btn-danger btn-sm" id="btn-factory-reset"><i class="fa-solid fa-trash-can"></i> 恢復原廠</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 右欄：大屏遊戲舞臺 -->
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <!-- 控制條與階段進度 -->
+          <div class="panel">
+            <div class="phase-stepper" id="host-stepper">
+              <span class="phase-step active" data-step="lobby"><i class="fa-solid fa-users"></i> 1. 集結大廳</span>
+              <span class="phase-step" data-step="choosing"><i class="fa-solid fa-wand-sparkles"></i> 2. 畫家選詞</span>
+              <span class="phase-step" data-step="drawing"><i class="fa-solid fa-paintbrush"></i> 3. 作畫搶答</span>
+              <span class="phase-step" data-step="round_end"><i class="fa-solid fa-flag-checkered"></i> 4. 回合揭曉</span>
+              <span class="phase-step" data-step="ended"><i class="fa-solid fa-trophy"></i> 5. 頒獎典禮</span>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+              <div>
+                <div style="font-size: 1.25rem; font-weight: 900;" id="host-stage-headline">等待玩家掃碼加入...</div>
+                <div style="font-size: 0.88rem; color: var(--text-muted);" id="host-stage-subtext">請點擊右下角掃碼球開啟 QR Code，讓至少 2 位玩家加入即可開局！</div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="host-action-buttons"></div>
+            </div>
+          </div>
+
+          <!-- 大屏即時畫布與彈幕區（choosing / drawing / round_end 時顯示） -->
+          <div class="panel hidden" id="host-arena-panel">
+            <div class="stage-arena">
+              <div class="canvas-stage-wrap">
+                <div class="hint-banner">
+                  <div>
+                    <span class="badge badge-violet" id="host-round-badge">第 1 / 1 題</span>
+                    <span class="badge badge-cyan" id="host-category-badge" style="margin-left: 4px;">分類</span>
+                    <div class="hint-word-slots" id="host-word-hint" style="margin-top: 4px;">＿ ＿ ＿</div>
+                  </div>
+                  <div class="timer-pill" id="host-timer-pill">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                    <span id="host-timer-text">75s</span>
+                  </div>
+                </div>
+
+                <div class="timer-progress-track">
+                  <div class="timer-progress-fill" id="host-timer-bar" style="width: 100%;"></div>
+                </div>
+
+                <div class="canvas-board">
+                  <canvas id="host-canvas" width="800" height="600"></canvas>
+                  <div class="canvas-overlay-badge hidden" id="host-canvas-overlay">
+                    <i class="fa-solid fa-paintbrush fa-bounce" style="font-size: 2.5rem; color: #ff6b4a;"></i>
+                    <div style="font-size: 1.3rem; font-weight: 900;" id="host-overlay-title">等待畫家選詞...</div>
+                    <div style="font-size: 0.92rem; color: #5c6078;" id="host-overlay-desc">請在手機上從 3 個題目中挑選一個</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 即時猜題彈幕區 -->
+              <div class="guess-feed-box">
+                <div class="guess-feed-header">
+                  <span><i class="fa-solid fa-comments" style="color: var(--accent-cyan);"></i> 即時搶答彈幕</span>
+                  <span class="badge badge-emerald" id="host-guessed-count">0 人猜中</span>
+                </div>
+                <div class="guess-feed-list" id="host-guess-feed">
+                  <div class="guess-msg system">開畫後，大家的猜題會即時出現在這裡！</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 最終頒獎台（ended 時顯示） -->
+          <div class="panel hidden" id="host-podium-panel">
+            <div class="panel-header">
+              <div class="panel-title"><i class="fa-solid fa-crown"></i> 傳畫神總積分頒獎台</div>
+            </div>
+            <div class="podium-grid" id="host-podium-grid"></div>
+          </div>
+
+          <!-- 參與者席次與即時積分牆 -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i class="fa-solid fa-id-card-clip"></i> 玩家席次與積分榜
+                <span class="badge badge-cyan" id="host-player-count-badge">0 位玩家</span>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <button class="btn btn-outline btn-sm" id="btn-open-roster"><i class="fa-solid fa-list-check"></i> 名單管理</button>
+              </div>
+            </div>
+
+            <div class="players-grid" id="host-players-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 參與者端（手機）介面 ==================== -->
+    <section id="player-view" class="player-shell hidden">
+      <!-- 精簡連線狀態列 -->
+      <div class="player-conn-bar">
+        <div class="player-conn-top">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="status-dot" id="player-conn-dot"></span>
+            <span style="font-weight: 700; font-size: 0.9rem;" id="player-conn-label">連線中...</span>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-warning btn-sm hidden" id="btn-player-reconnect"><i class="fa-solid fa-plug-circle-bolt"></i> 重連</button>
+            <button class="btn btn-outline btn-sm" id="btn-player-refresh"><i class="fa-solid fa-arrows-rotate"></i> 重新整理</button>
+          </div>
+        </div>
+        <div class="player-name-row">
+          <input type="text" class="input-field" id="input-player-name" placeholder="請輸入您的暱稱" maxlength="14" />
+          <button class="btn btn-primary btn-sm" id="btn-save-name" style="white-space: nowrap;"><i class="fa-solid fa-check"></i> 確認</button>
+        </div>
+      </div>
+
+      <!-- 動態狀態主卡片 -->
+      <div class="panel" id="player-stage-card">
+        <div style="text-align: center; padding: 24px 10px;">
+          <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; color: var(--accent-cyan); margin-bottom: 12px;"></i>
+          <div style="font-weight: 700; font-size: 1.05rem;">正在同步大屏狀態...</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 6px;">資料僅留存本臺大屏，不傳至他處。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 右下角掃碼懸浮球（主控端專用） -->
+  <button id="scan-fab" class="hidden" title="開啟掃碼加入小卡">
+    <i class="fa-solid fa-qrcode"></i>
+    <span class="fab-badge" id="fab-count-badge">0</span>
+    <span class="fab-bubble" id="fab-bubble">掃碼加入</span>
+  </button>
+
+  <!-- 無遮罩可拖曳 QR 浮動小卡（主控端專用） -->
+  <div id="qr-float-card" class="hidden">
+    <div class="qr-card-header" id="qr-drag-handle">
+      <div class="qr-card-title"><i class="fa-solid fa-qrcode"></i> 掃碼加入本局</div>
+      <button class="btn btn-outline btn-sm" id="btn-close-qr" style="padding: 3px 8px;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="qr-card-body">
+      <div id="qr-code-box" title="點擊切換 QR 大小"></div>
+
+      <div class="qr-room-info">
+        <span>房號：<span class="qr-room-code" id="qr-room-code">----</span></span>
+        <span>連線：<strong id="qr-conn-devices">0</strong> 臺｜<strong id="qr-player-count">0</strong> 人</span>
+      </div>
+
+      <!-- 若為 file:// 協定時顯示部署網址輸入框 -->
+      <div id="file-url-box" class="hidden" style="width: 100%; display: flex; gap: 6px;">
+        <input type="text" class="input-field" id="input-deploy-url" placeholder="貼上已部署的 https:// 網址" style="padding: 6px 8px; font-size: 0.78rem;" />
+        <button class="btn btn-primary btn-sm" id="btn-apply-url" style="padding: 6px 8px; white-space: nowrap;">套用</button>
+      </div>
+
+      <div class="qr-privacy-note"><i class="fa-solid fa-shield-halved"></i> 資料僅留存本臺大屏，不傳至他處</div>
+
+      <div class="qr-actions">
+        <button class="btn btn-outline btn-sm" id="btn-toggle-qr-size"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> 放大</button>
+        <button class="btn btn-outline btn-sm" id="btn-qr-roster"><i class="fa-solid fa-users"></i> 名單</button>
+        <button class="btn btn-outline btn-sm" id="btn-copy-link"><i class="fa-solid fa-link"></i> 複製連結</button>
+        <button class="btn btn-outline btn-sm" id="btn-new-room"><i class="fa-solid fa-rotate"></i> 換代碼</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 名單管理彈窗 -->
+  <div id="modal-roster" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="panel-title"><i class="fa-solid fa-users-gear"></i> 參與者名單管理</div>
+        <button class="btn btn-outline btn-sm" id="btn-close-roster"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="roster-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- 題庫管理彈窗 -->
+  <div id="modal-bank" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="panel-title"><i class="fa-solid fa-book"></i> 你畫我猜題庫管理</div>
+        <button class="btn btn-outline btn-sm" id="btn-close-bank"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="bank-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- Gemini API Key 取得教學彈窗 -->
+  <div id="modal-gemini-guide" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="panel-title"><i class="fa-solid fa-key"></i> 如何免費取得 Gemini API Key</div>
+        <button class="btn btn-outline btn-sm" id="btn-close-gemini-guide"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-step">
+          <div class="guide-num">1</div>
+          <div>
+            <strong>前往 Google AI Studio</strong>
+            <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 2px;">
+              點擊下方按鈕開啟 Google AI Studio 金鑰管理頁面，並使用您的 Google 帳號登入。
+            </div>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="margin-top: 8px;">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> 開啟 Google AI Studio
+            </a>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-num">2</div>
+          <div>
+            <strong>建立新的 API Key</strong>
+            <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 2px;">
+              點擊頁面右上角或中央的「<strong>Create API key</strong>」按鈕，選擇任一專案即可免費產生。
+            </div>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-num">3</div>
+          <div>
+            <strong>複製並貼回本網站</strong>
+            <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 2px;">
+              複製以 <code>AIza</code> 開頭的金鑰字串，貼上至「Gemini AI 智慧出題」輸入框即可使用！
+            </div>
+          </div>
+        </div>
+        <div style="padding: 10px 12px; border-radius: 8px; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); font-size: 0.82rem; color: var(--accent-emerald);">
+          <i class="fa-solid fa-shield-halved"></i> 安全提醒：您的金鑰僅暫存於本臺瀏覽器（<code>localStorage</code>），僅用於直接向 Google 生成題庫，不會上傳至任何第三方伺服器。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 左下角吉祥物（可自由拖曳 + 懸停霓虹抖動） -->
+  <div id="mascot-widget" title="我是吉祥物，可拖曳移動到任何地方">
+    <img src="image/LiyuChillGuy.svg" alt="LiyuChillGuy 吉祥物" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+    <div class="mascot-fallback hidden"><i class="fa-solid fa-fish-fins"></i></div>
+  </div>
+
+  <!-- 頁尾 -->
+  <footer class="app-footer">
+    <a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" rel="noopener noreferrer" class="fb-link">
+      <i class="fa-brands fa-facebook"></i> 快樂鯉魚秋老虎
+    </a>
+    <div class="copyright">Copyright &copy; Liyuchiutiger Gongminshen</div>
+  </footer>
+
+  <script type="module">
+    // =========================================================================
+    // 明暗模式切換（儲存於本臺 localStorage）
+    // =========================================================================
+    (function initThemeToggle() {
+      const THEME_KEY = 'drawguessshen_theme';
+      const btn = document.getElementById('btn-theme-toggle');
+      const icon = document.getElementById('theme-toggle-icon');
+      const text = document.getElementById('theme-toggle-text');
+
+      function applyTheme(mode) {
+        const isDark = mode === 'dark';
+        document.body.classList.toggle('theme-dark', isDark);
+        icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        text.textContent = isDark ? '淺色模式' : '深色模式';
+      }
+
+      let currentTheme = 'light';
+      try {
+        currentTheme = localStorage.getItem(THEME_KEY) || 'light';
+      } catch {
+        currentTheme = 'light';
+      }
+      applyTheme(currentTheme);
+
+      btn.addEventListener('click', () => {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        applyTheme(currentTheme);
+        try { localStorage.setItem(THEME_KEY, currentTheme); } catch {}
+      });
+    })();
+
+    // =========================================================================
+    // 共用工具函式
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info', duration = 3200) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `inline-toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+      const iconClass = type === 'error'
+        ? 'fa-circle-exclamation'
+        : type === 'success'
+          ? 'fa-circle-check'
+          : 'fa-circle-info';
+      toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(16px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, duration);
+    }
+
+    function attachTwoStepConfirm(btn, defaultHtml, confirmText, onConfirm) {
+      let armed = false;
+      let timer = null;
+      btn.addEventListener('click', () => {
+        if (!armed) {
+          armed = true;
+          btn.classList.add('btn-danger-confirm');
+          btn.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${confirmText}`;
+          timer = setTimeout(() => {
+            armed = false;
+            btn.classList.remove('btn-danger-confirm');
+            btn.innerHTML = defaultHtml;
+          }, 3200);
+        } else {
+          clearTimeout(timer);
+          armed = false;
+          btn.classList.remove('btn-danger-confirm');
+          btn.innerHTML = defaultHtml;
+          onConfirm();
+        }
+      });
+    }
+
+    function genShortCode(len = 6) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function genUid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function normalizeAnswer(str) {
+      return String(str || '').trim().toLowerCase().replace(/[\s\-_.,!?，。！？、]/g, '');
+    }
+
+    // 依 stroke.id 更新或新增筆畫，避免即時傳輸時重複推入同一筆畫
+    function upsertStroke(strokesList, stroke) {
+      if (!stroke || !stroke.id) return;
+      const idx = strokesList.findIndex(s => s.id === stroke.id);
+      if (idx >= 0) {
+        strokesList[idx] = stroke;
+      } else {
+        strokesList.push(stroke);
+      }
+    }
+
+    // 計算標準化畫布繪製工具
+    function renderStrokesToCanvas(canvas, strokes) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      for (const st of strokes) {
+        if (!st || !Array.isArray(st.points) || st.points.length === 0) continue;
+        ctx.strokeStyle = st.color || '#232533';
+        ctx.lineWidth = (st.width || 0.01) * w;
+        ctx.beginPath();
+        const p0 = st.points[0];
+        ctx.moveTo(p0[0] * w, p0[1] * h);
+        if (st.points.length === 1) {
+          ctx.lineTo(p0[0] * w + 0.01, p0[1] * h + 0.01);
+        } else {
+          for (let i = 1; i < st.points.length; i++) {
+            ctx.lineTo(st.points[i][0] * w, st.points[i][1] * h);
+          }
+        }
+        ctx.stroke();
+      }
+    }
+
+    // 內建你畫我猜題庫（適合手繪、台灣在地與生活趣味詞彙）
+    const DEFAULT_WORD_BANK = [
+      { word: '珍珠奶茶', category: '美食' },
+      { word: '小籠包', category: '美食' },
+      { word: '臭豆腐', category: '美食' },
+      { word: '牛肉麵', category: '美食' },
+      { word: '雞排', category: '美食' },
+      { word: '太陽餅', category: '美食' },
+      { word: '冰淇淋', category: '美食' },
+      { word: '披薩', category: '美食' },
+      { word: '壽司', category: '美食' },
+      { word: '西瓜', category: '水果' },
+      { word: '長頸鹿', category: '動物' },
+      { word: '企鵝', category: '動物' },
+      { word: '大象', category: '動物' },
+      { word: '蝴蝶', category: '動物' },
+      { word: '柴犬', category: '動物' },
+      { word: '恐龍', category: '動物' },
+      { word: '章魚', category: '動物' },
+      { word: '蝸牛', category: '動物' },
+      { word: '台北101', category: '地標' },
+      { word: '自由女神', category: '地標' },
+      { word: '金字塔', category: '地標' },
+      { word: '富士山', category: '地標' },
+      { word: '摩天輪', category: '場所' },
+      { word: '雲霄飛車', category: '場所' },
+      { word: '太空人', category: '人物' },
+      { word: '聖誕老人', category: '人物' },
+      { word: '忍者', category: '人物' },
+      { word: '海盜', category: '人物' },
+      { word: '消防車', category: '交通' },
+      { word: '直升機', category: '交通' },
+      { word: '潛水艇', category: '交通' },
+      { word: '熱氣球', category: '交通' },
+      { word: '腳踏車', category: '交通' },
+      { word: '吉他', category: '物品' },
+      { word: '雨傘', category: '物品' },
+      { word: '吹風機', category: '物品' },
+      { word: '馬桶', category: '物品' },
+      { word: '鬧鐘', category: '物品' },
+      { word: '仙人掌', category: '植物' },
+      { word: '向日葵', category: '植物' },
+      { word: '打籃球', category: '動作' },
+      { word: '放煙火', category: '動作' },
+      { word: '釣魚', category: '動作' },
+      { word: '衝浪', category: '動作' },
+      { word: '抓周', category: '文化' },
+      { word: '天燈', category: '文化' },
+      { word: '龍舟', category: '文化' },
+      { word: '對牛彈琴', category: '成語' },
+      { word: '畫蛇添足', category: '成語' },
+      { word: '雞飛狗跳', category: '成語' }
+    ];
+
+    // =========================================================================
+    // 雙通道即時通訊模組（主通道 + 備援通道）
+    // =========================================================================
+    const APP_ID_NOSTR = 'drawguessshen.nostr.v1';
+    const APP_ID_MQTT = 'drawguessshen.mqtt.v1';
+
+    async function loadChannelModule(primaryUrl, fallbackUrl) {
+      try {
+        return await import(primaryUrl);
+      } catch {
+        return await import(fallbackUrl);
+      }
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const hostParam = (urlParams.get('host') || '').trim();
+    const IS_HOST = !hostParam;
+
+    // =========================================================================
+    // 左下角吉祥物拖曳邏輯（滑鼠 + 觸控）
+    // =========================================================================
+    (function initMascotDrag() {
+      const mascot = document.getElementById('mascot-widget');
+      let dragging = false;
+      let startX = 0, startY = 0, originLeft = 0, originTop = 0;
+
+      function startDrag(clientX, clientY) {
+        dragging = true;
+        const rect = mascot.getBoundingClientRect();
+        originLeft = rect.left;
+        originTop = rect.top;
+        startX = clientX;
+        startY = clientY;
+        mascot.style.bottom = 'auto';
+        mascot.style.right = 'auto';
+        mascot.style.left = `${originLeft}px`;
+        mascot.style.top = `${originTop}px`;
+      }
+
+      function moveDrag(clientX, clientY) {
+        if (!dragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        const maxLeft = window.innerWidth - mascot.offsetWidth - 4;
+        const maxTop = window.innerHeight - mascot.offsetHeight - 4;
+        mascot.style.left = `${Math.max(4, Math.min(maxLeft, originLeft + dx))}px`;
+        mascot.style.top = `${Math.max(4, Math.min(maxTop, originTop + dy))}px`;
+      }
+
+      function endDrag() { dragging = false; }
+
+      mascot.addEventListener('mousedown', (e) => { e.preventDefault(); startDrag(e.clientX, e.clientY); });
+      window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      mascot.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (dragging && e.touches.length > 0) {
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      window.addEventListener('touchend', endDrag);
+    })();
+
+    // =========================================================================
+    // 啟動對應模式
+    // =========================================================================
+    if (IS_HOST) {
+      initHostMode();
+    } else {
+      initPlayerMode(hostParam);
+    }
+
+    // =========================================================================
+    // 主控端（大屏）邏輯
+    // =========================================================================
+    async function initHostMode() {
+      document.getElementById('host-view').classList.remove('hidden');
+      document.getElementById('scan-fab').classList.remove('hidden');
+      document.getElementById('header-room-pill').classList.remove('hidden');
+
+      const STORAGE_KEY = 'drawguessshen_host_state_v1';
+      let roomId = sessionStorage.getItem('drawguessshen_host_room_id') || genShortCode(6);
+      sessionStorage.setItem('drawguessshen_host_room_id', roomId);
+
+      const processedMsgIds = new Set();
+      let wordBank = [...DEFAULT_WORD_BANK];
+      let stateVersion = 1;
+      let currentWordSecret = null; // { word, category } 僅存主控端記憶體與畫家私訊
+      let wordChoicesForDrawer = []; // 畫家可選的 3 個詞
+      let currentStrokes = []; // 本回合所有筆畫
+      let guessFeed = []; // { id, name, text, type: 'guess'|'correct'|'system' }
+      let roundQueue = []; // 本局輪流作畫的玩家 ID 佇列
+      let roundTimerInterval = null;
+      let hintRevealedIndex = -1;
+
+      let gameState = {
+        gameId: 0,
+        phase: 'lobby', // lobby | choosing | drawing | round_end | ended
+        settings: {
+          roundSeconds: 75,
+          totalLoops: 1,
+          autoHint: true,
+          mobilePreview: true
+        },
+        players: [], // { id, name, online, score, guessedThisRound }
+        currentRoundIdx: 0,
+        totalRounds: 0,
+        drawerId: null,
+        wordLength: 0,
+        wordCategory: '',
+        hintDisplay: '',
+        timeLeft: 0,
+        chooseTimeLeft: 0,
+        revealedAnswer: null // round_end 時公開答案
+      };
+
+      // 嘗試恢復 sessionStorage（僅保留大廳與題庫設定，避免計時器斷裂）
+      try {
+        const saved = sessionStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed?.wordBank) && parsed.wordBank.length > 0) {
+            wordBank = parsed.wordBank;
+          }
+          if (parsed?.settings) {
+            gameState.settings = { ...gameState.settings, ...parsed.settings };
+          }
+          if (Array.isArray(parsed?.players)) {
+            gameState.players = parsed.players.map(p => ({ ...p, online: false, guessedThisRound: false }));
+          }
+        }
+      } catch {}
+
+      let nostrMod = null;
+      let mqttMod = null;
+      let channels = [];
+      const peerToParticipant = new Map();
+
+      function saveHostStorage() {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+            wordBank,
+            settings: gameState.settings,
+            players: gameState.players
+          }));
+        } catch {}
+      }
+
+      function getPublicState() {
+        return JSON.parse(JSON.stringify(gameState));
+      }
+
+      function broadcastSync() {
+        stateVersion++;
+        saveHostStorage();
+        const payload = { version: stateVersion, state: getPublicState() };
+        for (const ch of channels) {
+          ch.syncAct.send(payload).catch(() => {});
+        }
+        renderHostUI();
+      }
+
+      function broadcastDrawPacket(packet) {
+        for (const ch of channels) {
+          ch.drawAct.send(packet).catch(() => {});
+        }
+      }
+
+      function sendSecretToDrawer(peerId = null) {
+        if (!gameState.drawerId) return;
+        const payload = {
+          gameId: gameState.gameId,
+          phase: gameState.phase,
+          drawerId: gameState.drawerId,
+          choices: gameState.phase === 'choosing' ? wordChoicesForDrawer : [],
+          secretWord: (gameState.phase === 'drawing' || gameState.phase === 'round_end') ? currentWordSecret : null
+        };
+        for (const ch of channels) {
+          if (peerId) {
+            ch.cardAct.send(payload, { target: peerId }).catch(() => {});
+          } else {
+            for (const pId of ch.peers) {
+              if (peerToParticipant.get(pId) === gameState.drawerId) {
+                ch.cardAct.send(payload, { target: pId }).catch(() => {});
+              }
+            }
+          }
+        }
+      }
+
+      async function setupHostChannels() {
+        updateConnBadge('connecting', '正在開啟即時房間...');
+        for (const ch of channels) {
+          try { await ch.room.leave(); } catch {}
+        }
+        channels = [];
+        peerToParticipant.clear();
+
+        if (!nostrMod) {
+          nostrMod = await loadChannelModule(
+            'https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm',
+            'https://esm.run/trystero@0.27.0'
+          );
+        }
+        if (!mqttMod) {
+          mqttMod = await loadChannelModule(
+            'https://cdn.jsdelivr.net/npm/@trystero-p2p/mqtt@0.27.0/+esm',
+            'https://esm.run/@trystero-p2p/mqtt@0.27.0'
+          );
+        }
+
+        const configs = [
+          { name: 'main', mod: nostrMod, appId: APP_ID_NOSTR },
+          { name: 'backup', mod: mqttMod, appId: APP_ID_MQTT }
+        ];
+
+        for (const cfg of configs) {
+          const room = cfg.mod.joinRoom({ appId: cfg.appId, identity: 'none' }, roomId);
+          const syncAct = room.makeAction('sync');
+          const helloAct = room.makeAction('hello');
+          const ackAct = room.makeAction('ack');
+          const pingAct = room.makeAction('ping');
+          const pongAct = room.makeAction('pong');
+          const actAct = room.makeAction('act');
+          const cardAct = room.makeAction('card');
+          const drawAct = room.makeAction('draw');
+
+          const chObj = { name: cfg.name, room, syncAct, ackAct, pongAct, cardAct, drawAct, peers: new Set() };
+          channels.push(chObj);
+
+          room.onPeerJoin(({ peerId }) => {
+            chObj.peers.add(peerId);
+            syncAct.send({ version: stateVersion, state: getPublicState() }, { target: peerId }).catch(() => {});
+            if (currentStrokes.length > 0 && gameState.phase === 'drawing') {
+              drawAct.send({ type: 'snapshot', strokes: currentStrokes }, { target: peerId }).catch(() => {});
+            }
+            updateDeviceCountUI();
+          });
+
+          room.onPeerLeave(({ peerId }) => {
+            chObj.peers.delete(peerId);
+            const pid = peerToParticipant.get(peerId);
+            peerToParticipant.delete(peerId);
+            if (pid) {
+              const stillConnected = Array.from(peerToParticipant.values()).includes(pid);
+              if (!stillConnected) {
+                const pl = gameState.players.find(p => p.id === pid);
+                if (pl && pl.online) {
+                  pl.online = false;
+                  broadcastSync();
+                }
+              }
+            }
+            updateDeviceCountUI();
+          });
+
+          helloAct.onMessage((data, { peerId }) => {
+            if (!data || !data.participantId) return;
+            const pid = String(data.participantId);
+            peerToParticipant.set(peerId, pid);
+            let pl = gameState.players.find(p => p.id === pid);
+            const cleanName = String(data.name || '').trim().slice(0, 14) || `玩家 ${gameState.players.length + 1}`;
+            if (!pl) {
+              pl = {
+                id: pid,
+                name: cleanName,
+                online: true,
+                score: 0,
+                guessedThisRound: false
+              };
+              gameState.players.push(pl);
+              showFabBubble(`${cleanName} 已加入`);
+            } else {
+              pl.online = true;
+              if (cleanName && data.name) pl.name = cleanName;
+            }
+            if (pid === gameState.drawerId) {
+              sendSecretToDrawer(peerId);
+            }
+            if (currentStrokes.length > 0 && (gameState.phase === 'drawing' || gameState.phase === 'round_end')) {
+              drawAct.send({ type: 'snapshot', strokes: currentStrokes }, { target: peerId }).catch(() => {});
+            }
+            broadcastSync();
+          });
+
+          pingAct.onMessage((data, { peerId }) => {
+            if (!data) return;
+            if (data.participantId) {
+              peerToParticipant.set(peerId, String(data.participantId));
+              const pl = gameState.players.find(p => p.id === data.participantId);
+              if (pl && !pl.online) {
+                pl.online = true;
+                broadcastSync();
+              }
+            }
+            pongAct.send({ ts: data.ts || Date.now() }, { target: peerId }).catch(() => {});
+          });
+
+          actAct.onMessage((data, { peerId }) => {
+            if (!data || !data.msgId || !data.participantId) return;
+            if (processedMsgIds.has(data.msgId)) {
+              ackAct.send({ msgId: data.msgId, ok: true }, { target: peerId }).catch(() => {});
+              return;
+            }
+            processedMsgIds.add(data.msgId);
+            if (processedMsgIds.size > 800) {
+              const first = processedMsgIds.values().next().value;
+              processedMsgIds.delete(first);
+            }
+            const result = handlePlayerAction(data);
+            ackAct.send({ msgId: data.msgId, ...result }, { target: peerId }).catch(() => {});
+          });
+
+          drawAct.onMessage((data) => {
+            if (!data || gameState.phase !== 'drawing') return;
+            if (data.participantId !== gameState.drawerId) return;
+            handleIncomingDraw(data);
+          });
+        }
+
+        updateConnBadge('online', '即時連線就緒');
+        updateRoomCodeUI();
+        renderHostUI();
+      }
+
+      function handleIncomingDraw(data) {
+        const hostCanvas = document.getElementById('host-canvas');
+        if (data.type === 'stroke' && data.stroke) {
+          upsertStroke(currentStrokes, data.stroke);
+          renderStrokesToCanvas(hostCanvas, currentStrokes);
+          if (gameState.settings.mobilePreview) {
+            broadcastDrawPacket({ type: 'stroke', stroke: data.stroke });
+          }
+        } else if (data.type === 'undo') {
+          if (currentStrokes.length > 0) {
+            currentStrokes.pop();
+            renderStrokesToCanvas(hostCanvas, currentStrokes);
+            if (gameState.settings.mobilePreview) {
+              broadcastDrawPacket({ type: 'snapshot', strokes: currentStrokes });
+            }
+          }
+        } else if (data.type === 'clear') {
+          currentStrokes = [];
+          renderStrokesToCanvas(hostCanvas, currentStrokes);
+          if (gameState.settings.mobilePreview) {
+            broadcastDrawPacket({ type: 'clear' });
+          }
+        }
+      }
+
+      function addGuessFeedItem(name, text, type = 'guess') {
+        guessFeed.push({ id: genUid('msg'), name, text, type });
+        if (guessFeed.length > 60) guessFeed.shift();
+        renderGuessFeed();
+      }
+
+      function buildHintDisplay(word, revealedIdx = -1) {
+        if (!word) return '';
+        return Array.from(word).map((ch, idx) => {
+          if (ch === ' ') return ' ';
+          if (idx === revealedIdx) return ch;
+          return '＿';
+        }).join(' ');
+      }
+
+      function handlePlayerAction(data) {
+        const pid = String(data.participantId);
+        const pl = gameState.players.find(p => p.id === pid);
+        if (!pl) return { ok: false, error: '找不到玩家資料' };
+
+        if (data.action === 'setName') {
+          const cleanName = String(data.name || '').trim().slice(0, 14);
+          if (!cleanName) return { ok: false, error: '請輸入有效暱稱' };
+          pl.name = cleanName;
+          broadcastSync();
+          return { ok: true };
+        }
+
+        if (data.action === 'chooseWord') {
+          if (gameState.phase !== 'choosing' || pid !== gameState.drawerId) {
+            return { ok: false, error: '目前非您的選詞時機' };
+          }
+          const idx = Number(data.choiceIndex);
+          const chosen = wordChoicesForDrawer[idx] || wordChoicesForDrawer[0];
+          if (!chosen) return { ok: false, error: '題目無效' };
+          startDrawingWithWord(chosen);
+          return { ok: true };
+        }
+
+        if (data.action === 'rerollChoices') {
+          if (gameState.phase !== 'choosing' || pid !== gameState.drawerId) {
+            return { ok: false, error: '目前無法換題' };
+          }
+          wordChoicesForDrawer = pickRandomWords(3);
+          sendSecretToDrawer();
+          return { ok: true };
+        }
+
+        if (data.action === 'guess') {
+          if (gameState.phase !== 'drawing') return { ok: false, error: '目前非作畫猜題階段' };
+          if (pid === gameState.drawerId) return { ok: false, error: '畫家不能自己猜喔' };
+          if (pl.guessedThisRound) return { ok: false, error: '您已經猜中本題了！' };
+
+          const guessRaw = String(data.text || '').trim().slice(0, 30);
+          if (!guessRaw) return { ok: false, error: '請輸入答案' };
+
+          if (currentWordSecret && normalizeAnswer(guessRaw) === normalizeAnswer(currentWordSecret.word)) {
+            pl.guessedThisRound = true;
+            const totalSec = gameState.settings.roundSeconds;
+            const bonus = Math.round((gameState.timeLeft / Math.max(1, totalSec)) * 80);
+            const pts = 100 + bonus;
+            pl.score += pts;
+
+            // 畫家獎勵
+            const drawer = gameState.players.find(p => p.id === gameState.drawerId);
+            if (drawer) drawer.score += 35;
+
+            addGuessFeedItem(pl.name, `🎉 猜中了！（+${pts} 分）`, 'correct');
+            showToast(`🎉 ${pl.name} 猜中答案！`, 'success', 2200);
+
+            // 檢查是否所有在線非畫家玩家都猜中了
+            const guessers = gameState.players.filter(p => p.id !== gameState.drawerId && p.online);
+            const allGuessed = guessers.length > 0 && guessers.every(p => p.guessedThisRound);
+            if (allGuessed) {
+              endCurrentRound('所有玩家都猜中了！');
+            } else {
+              broadcastSync();
+            }
+            return { ok: true, correct: true, points: pts };
+          } else {
+            addGuessFeedItem(pl.name, guessRaw, 'guess');
+            return { ok: true, correct: false };
+          }
+        }
+
+        return { ok: false, error: '未知操作' };
+      }
+
+      function pickRandomWords(count = 3) {
+        const pool = [...wordBank].sort(() => Math.random() - 0.5);
+        return pool.slice(0, Math.min(count, pool.length));
+      }
+
+      function clearRoundTimer() {
+        if (roundTimerInterval) {
+          clearInterval(roundTimerInterval);
+          roundTimerInterval = null;
+        }
+      }
+
+      function startGame() {
+        if (gameState.players.length < 2) {
+          showToast('至少需要 2 位玩家才能開始你畫我猜！', 'error');
+          return;
+        }
+        if (wordBank.length < 3) {
+          showToast('題庫至少需要 3 個詞彙！', 'error');
+          return;
+        }
+
+        gameState.gameId += 1;
+        gameState.players.forEach(p => {
+          p.score = 0;
+          p.guessedThisRound = false;
+        });
+
+        // 建立輪流作畫佇列
+        const onlinePlayers = gameState.players.filter(p => p.online);
+        const baseList = (onlinePlayers.length >= 2 ? onlinePlayers : gameState.players).map(p => p.id);
+        roundQueue = [];
+        for (let loop = 0; loop < gameState.settings.totalLoops; loop++) {
+          const shuffled = [...baseList].sort(() => Math.random() - 0.5);
+          roundQueue.push(...shuffled);
+        }
+
+        gameState.currentRoundIdx = 0;
+        gameState.totalRounds = roundQueue.length;
+        startNextRound();
+      }
+
+      function startNextRound() {
+        clearRoundTimer();
+        if (gameState.currentRoundIdx >= roundQueue.length) {
+          gameState.phase = 'ended';
+          gameState.drawerId = null;
+          currentWordSecret = null;
+          broadcastSync();
+          return;
+        }
+
+        const drawerId = roundQueue[gameState.currentRoundIdx];
+        gameState.phase = 'choosing';
+        gameState.drawerId = drawerId;
+        gameState.revealedAnswer = null;
+        gameState.hintDisplay = '';
+        gameState.wordLength = 0;
+        gameState.wordCategory = '';
+        gameState.chooseTimeLeft = 15;
+        currentWordSecret = null;
+        currentStrokes = [];
+        hintRevealedIndex = -1;
+        guessFeed = [];
+        gameState.players.forEach(p => { p.guessedThisRound = false; });
+
+        renderStrokesToCanvas(document.getElementById('host-canvas'), []);
+        broadcastDrawPacket({ type: 'clear' });
+
+        wordChoicesForDrawer = pickRandomWords(3);
+        const drawer = gameState.players.find(p => p.id === drawerId);
+        addGuessFeedItem('系統', `輪到「${drawer?.name || '畫家'}」挑選題目...`, 'system');
+
+        broadcastSync();
+        sendSecretToDrawer();
+
+        roundTimerInterval = setInterval(() => {
+          if (gameState.phase !== 'choosing') {
+            clearRoundTimer();
+            return;
+          }
+          gameState.chooseTimeLeft -= 1;
+          updateTimerUI();
+          if (gameState.chooseTimeLeft <= 0) {
+            clearRoundTimer();
+            if (wordChoicesForDrawer[0]) {
+              startDrawingWithWord(wordChoicesForDrawer[0]);
+            }
+          }
+        }, 1000);
+      }
+
+      function startDrawingWithWord(wordObj) {
+        clearRoundTimer();
+        currentWordSecret = { word: wordObj.word, category: wordObj.category || '綜合' };
+        gameState.phase = 'drawing';
+        gameState.wordLength = Array.from(currentWordSecret.word.replace(/\s+/g, '')).length;
+        gameState.wordCategory = currentWordSecret.category;
+        gameState.hintDisplay = buildHintDisplay(currentWordSecret.word);
+        gameState.timeLeft = gameState.settings.roundSeconds;
+        hintRevealedIndex = -1;
+
+        const drawer = gameState.players.find(p => p.id === gameState.drawerId);
+        addGuessFeedItem('系統', `🎨 ${drawer?.name || '畫家'} 開始作畫！請搶答！`, 'system');
+
+        broadcastSync();
+        sendSecretToDrawer();
+
+        roundTimerInterval = setInterval(() => {
+          if (gameState.phase !== 'drawing') {
+            clearRoundTimer();
+            return;
+          }
+          gameState.timeLeft -= 1;
+
+          // 時間過半自動給 1 個提示字
+          const halfTime = Math.floor(gameState.settings.roundSeconds / 2);
+          if (gameState.settings.autoHint && gameState.timeLeft === halfTime && hintRevealedIndex === -1 && currentWordSecret) {
+            const chars = Array.from(currentWordSecret.word);
+            if (chars.length >= 2) {
+              hintRevealedIndex = Math.floor(Math.random() * chars.length);
+              gameState.hintDisplay = buildHintDisplay(currentWordSecret.word, hintRevealedIndex);
+              addGuessFeedItem('系統', '💡 時間過半，已自動揭露 1 個提示字！', 'system');
+              broadcastSync();
+            }
+          }
+
+          updateTimerUI();
+          if (gameState.timeLeft % 5 === 0 && gameState.timeLeft > 0) {
+            // 每 5 秒輕量同步一次計時避免手機飄移
+            for (const ch of channels) {
+              ch.syncAct.send({ version: stateVersion, state: getPublicState() }).catch(() => {});
+            }
+          }
+
+          if (gameState.timeLeft <= 0) {
+            endCurrentRound('時間到！');
+          }
+        }, 1000);
+      }
+
+      function endCurrentRound(reasonText) {
+        clearRoundTimer();
+        gameState.phase = 'round_end';
+        gameState.revealedAnswer = currentWordSecret ? `${currentWordSecret.word}` : '（無）';
+        addGuessFeedItem('系統', `${reasonText} 正確答案是：【${gameState.revealedAnswer}】`, 'system');
+        broadcastSync();
+      }
+
+      function giveManualHint() {
+        if (gameState.phase !== 'drawing' || !currentWordSecret) return;
+        const chars = Array.from(currentWordSecret.word);
+        const idx = hintRevealedIndex === -1 ? 0 : (hintRevealedIndex + 1) % chars.length;
+        hintRevealedIndex = idx;
+        gameState.hintDisplay = buildHintDisplay(currentWordSecret.word, hintRevealedIndex);
+        addGuessFeedItem('系統', '💡 主持人給了一個提示字！', 'system');
+        broadcastSync();
+      }
+
+      function resetGame() {
+        clearRoundTimer();
+        gameState.phase = 'lobby';
+        gameState.drawerId = null;
+        gameState.revealedAnswer = null;
+        currentWordSecret = null;
+        currentStrokes = [];
+        guessFeed = [];
+        gameState.players.forEach(p => { p.score = 0; p.guessedThisRound = false; });
+        renderStrokesToCanvas(document.getElementById('host-canvas'), []);
+        broadcastSync();
+        showToast('已重置本局狀態，回到大廳');
+      }
+
+      function factoryReset() {
+        clearRoundTimer();
+        wordBank = [...DEFAULT_WORD_BANK];
+        gameState.players = [];
+        gameState.settings = { roundSeconds: 75, totalLoops: 1, autoHint: true, mobilePreview: true };
+        localStorage.removeItem('drawguessshen_gemini_api_key');
+        sessionStorage.removeItem(STORAGE_KEY);
+        document.getElementById('input-gemini-key').value = '';
+        resetGame();
+        syncSettingsUI();
+        showToast('已恢復原廠設定', 'success');
+      }
+
+      // =========================================================================
+      // 主控端 UI 渲染
+      // =========================================================================
+      function updateConnBadge(state, text) {
+        const dot = document.getElementById('header-conn-dot');
+        const label = document.getElementById('header-conn-text');
+        dot.className = `status-dot ${state === 'online' ? 'online' : state === 'offline' ? 'offline' : ''}`;
+        label.textContent = text;
+      }
+
+      function updateRoomCodeUI() {
+        document.getElementById('header-room-code').textContent = roomId;
+        document.getElementById('qr-room-code').textContent = roomId;
+        renderQrCode();
+      }
+
+      function updateDeviceCountUI() {
+        let totalPeers = 0;
+        for (const ch of channels) totalPeers += ch.peers.size;
+        document.getElementById('qr-conn-devices').textContent = totalPeers;
+        document.getElementById('qr-player-count').textContent = gameState.players.length;
+        document.getElementById('fab-count-badge').textContent = gameState.players.length;
+      }
+
+      function showFabBubble(msg) {
+        const bubble = document.getElementById('fab-bubble');
+        bubble.textContent = msg;
+        setTimeout(() => { bubble.textContent = '掃碼加入'; }, 3500);
+      }
+
+      function updateTimerUI() {
+        const pill = document.getElementById('host-timer-pill');
+        const txt = document.getElementById('host-timer-text');
+        const bar = document.getElementById('host-timer-bar');
+        if (gameState.phase === 'choosing') {
+          txt.textContent = `選詞 ${Math.max(0, gameState.chooseTimeLeft)}s`;
+          pill.classList.toggle('urgent', gameState.chooseTimeLeft <= 5);
+          bar.style.width = `${Math.max(0, (gameState.chooseTimeLeft / 15) * 100)}%`;
+          bar.classList.toggle('urgent', gameState.chooseTimeLeft <= 5);
+        } else if (gameState.phase === 'drawing') {
+          txt.textContent = `${Math.max(0, gameState.timeLeft)}s`;
+          const isUrgent = gameState.timeLeft <= 15;
+          pill.classList.toggle('urgent', isUrgent);
+          bar.style.width = `${Math.max(0, (gameState.timeLeft / Math.max(1, gameState.settings.roundSeconds)) * 100)}%`;
+          bar.classList.toggle('urgent', isUrgent);
+        } else {
+          txt.textContent = '0s';
+          pill.classList.remove('urgent');
+          bar.style.width = '0%';
+        }
+      }
+
+      function renderGuessFeed() {
+        const box = document.getElementById('host-guess-feed');
+        if (!box) return;
+        if (guessFeed.length === 0) {
+          box.innerHTML = '<div class="guess-msg system">開畫後，大家的猜題會即時出現在這裡！</div>';
+          return;
+        }
+        box.innerHTML = guessFeed.map(item => {
+          if (item.type === 'system') {
+            return `<div class="guess-msg system">${escapeHtml(item.text)}</div>`;
+          }
+          if (item.type === 'correct') {
+            return `<div class="guess-msg correct"><strong>${escapeHtml(item.name)}</strong> ${escapeHtml(item.text)}</div>`;
+          }
+          return `<div class="guess-msg"><strong>${escapeHtml(item.name)}：</strong>${escapeHtml(item.text)}</div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function renderHostUI() {
+        updateDeviceCountUI();
+        document.getElementById('bank-count-label').textContent = wordBank.length;
+
+        // 階段進度條
+        const order = ['lobby', 'choosing', 'drawing', 'round_end', 'ended'];
+        const curIdx = order.indexOf(gameState.phase);
+        document.querySelectorAll('#host-stepper .phase-step').forEach(el => {
+          const idx = order.indexOf(el.dataset.step);
+          el.classList.toggle('active', idx === curIdx);
+          el.classList.toggle('done', idx < curIdx);
+        });
+
+        const headline = document.getElementById('host-stage-headline');
+        const subtext = document.getElementById('host-stage-subtext');
+        const actionsEl = document.getElementById('host-action-buttons');
+        const arenaPanel = document.getElementById('host-arena-panel');
+        const podiumPanel = document.getElementById('host-podium-panel');
+        const overlay = document.getElementById('host-canvas-overlay');
+        const drawer = gameState.players.find(p => p.id === gameState.drawerId);
+
+        arenaPanel.classList.add('hidden');
+        podiumPanel.classList.add('hidden');
+        overlay.classList.add('hidden');
+
+        if (gameState.phase === 'lobby') {
+          headline.textContent = gameState.players.length >= 2
+            ? `已集結 ${gameState.players.length} 位玩家，隨時開畫！`
+            : '等待玩家掃碼加入...';
+          subtext.textContent = '請點擊右下角掃碼球開啟 QR Code，讓至少 2 位玩家加入即可開始遊戲。';
+          actionsEl.innerHTML = `
+            <button class="btn btn-primary btn-lg" id="btn-host-start" ${gameState.players.length < 2 ? 'disabled' : ''}>
+              <i class="fa-solid fa-play"></i> 開始遊戲
+            </button>
+          `;
+          document.getElementById('btn-host-start')?.addEventListener('click', startGame);
+        } else if (gameState.phase === 'choosing') {
+          arenaPanel.classList.remove('hidden');
+          overlay.classList.remove('hidden');
+          headline.textContent = `🎨 輪到「${drawer?.name || '畫家'}」選題`;
+          subtext.textContent = `第 ${gameState.currentRoundIdx + 1} / ${gameState.totalRounds} 題｜畫家正在手機挑選要畫的詞彙`;
+          document.getElementById('host-overlay-title').textContent = `${drawer?.name || '畫家'} 正在選題...`;
+          document.getElementById('host-overlay-desc').textContent = '畫家從手機挑選題目後就會立刻開始作畫！';
+          document.getElementById('host-round-badge').textContent = `第 ${gameState.currentRoundIdx + 1} / ${gameState.totalRounds} 題`;
+          document.getElementById('host-category-badge').textContent = '選題中';
+          document.getElementById('host-word-hint').textContent = '？ ？ ？';
+          actionsEl.innerHTML = `
+            <button class="btn btn-outline btn-sm" id="btn-skip-round"><i class="fa-solid fa-forward-step"></i> 跳過此人</button>
+          `;
+          document.getElementById('btn-skip-round')?.addEventListener('click', () => {
+            gameState.currentRoundIdx += 1;
+            startNextRound();
+          });
+        } else if (gameState.phase === 'drawing') {
+          arenaPanel.classList.remove('hidden');
+          headline.textContent = `🖌️ 「${drawer?.name || '畫家'}」作畫中，快猜！`;
+          subtext.textContent = `大家請在手機輸入答案搶答，越早猜中分數越高！`;
+          document.getElementById('host-round-badge').textContent = `第 ${gameState.currentRoundIdx + 1} / ${gameState.totalRounds} 題`;
+          document.getElementById('host-category-badge').textContent = gameState.wordCategory || '綜合';
+          document.getElementById('host-word-hint').textContent = `${gameState.hintDisplay}（${gameState.wordLength} 字）`;
+          const guessedCount = gameState.players.filter(p => p.guessedThisRound).length;
+          document.getElementById('host-guessed-count').textContent = `${guessedCount} 人猜中`;
+          actionsEl.innerHTML = `
+            <button class="btn btn-warning btn-sm" id="btn-give-hint"><i class="fa-solid fa-lightbulb"></i> 給提示字</button>
+            <button class="btn btn-danger btn-sm" id="btn-end-round"><i class="fa-solid fa-stop"></i> 提前結算</button>
+          `;
+          document.getElementById('btn-give-hint')?.addEventListener('click', giveManualHint);
+          document.getElementById('btn-end-round')?.addEventListener('click', () => endCurrentRound('主持人結束本回合！'));
+        } else if (gameState.phase === 'round_end') {
+          arenaPanel.classList.remove('hidden');
+          headline.textContent = `🎉 正確答案：【${gameState.revealedAnswer}】`;
+          subtext.textContent = '本回合結束！準備好就可以進入下一題。';
+          document.getElementById('host-word-hint').textContent = gameState.revealedAnswer;
+          const isLast = gameState.currentRoundIdx + 1 >= gameState.totalRounds;
+          actionsEl.innerHTML = `
+            <button class="btn btn-success btn-lg" id="btn-next-round">
+              <i class="fa-solid fa-forward"></i> ${isLast ? '揭曉最終總冠軍' : '下一回合'}
+            </button>
+          `;
+          document.getElementById('btn-next-round')?.addEventListener('click', () => {
+            gameState.currentRoundIdx += 1;
+            startNextRound();
+          });
+        } else if (gameState.phase === 'ended') {
+          podiumPanel.classList.remove('hidden');
+          headline.textContent = '🏆 傳畫神大賽圓滿落幕！';
+          subtext.textContent = '恭喜各位神畫家與猜題王！可點擊「再玩一局」繼續同樂。';
+          actionsEl.innerHTML = `
+            <button class="btn btn-primary btn-lg" id="btn-play-again"><i class="fa-solid fa-rotate-right"></i> 原班人馬再玩一局</button>
+          `;
+          document.getElementById('btn-play-again')?.addEventListener('click', startGame);
+
+          const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
+          const podiumEl = document.getElementById('host-podium-grid');
+          podiumEl.innerHTML = sorted.slice(0, 3).map((p, i) => `
+            <div class="podium-card ${i === 0 ? 'rank-1' : ''}">
+              <div style="font-size: 2rem;">${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}</div>
+              <div style="font-weight: 900; font-size: 1.15rem; margin-top: 4px;">${escapeHtml(p.name)}</div>
+              <div style="font-weight: 900; font-size: 1.4rem; margin-top: 4px;">${p.score} 分</div>
+            </div>
+          `).join('');
+        }
+
+        updateTimerUI();
+        renderGuessFeed();
+        renderHostPlayers();
+      }
+
+      function renderHostPlayers() {
+        const grid = document.getElementById('host-players-grid');
+        document.getElementById('host-player-count-badge').textContent = `${gameState.players.length} 位玩家`;
+
+        if (gameState.players.length === 0) {
+          grid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 28px; color: var(--text-muted); font-weight: 700;">
+              尚未有玩家加入，請掃描右下角 QR Code 加入房間！
+            </div>
+          `;
+          return;
+        }
+
+        const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
+        grid.innerHTML = sorted.map((p, idx) => {
+          const isDrawer = p.id === gameState.drawerId && (gameState.phase === 'choosing' || gameState.phase === 'drawing');
+          const statusBadge = isDrawer
+            ? '<span class="badge badge-amber">🎨 作畫中</span>'
+            : p.guessedThisRound
+              ? '<span class="badge badge-emerald">✅ 已猜中</span>'
+              : p.online
+                ? '<span class="badge badge-cyan">在線</span>'
+                : '<span class="badge badge-rose">離線</span>';
+          return `
+            <div class="player-card ${isDrawer ? 'is-drawer' : ''} ${p.guessedThisRound ? 'is-guessed' : ''} ${!p.online ? 'is-offline' : ''}">
+              <div class="player-card-top">
+                <span class="player-name">#${idx + 1} ${escapeHtml(p.name)}</span>
+                ${statusBadge}
+              </div>
+              <div class="player-score">${p.score} <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">分</span></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 設定與題庫管理事件
+      // =========================================================================
+      function syncSettingsUI() {
+        document.getElementById('select-round-sec').value = String(gameState.settings.roundSeconds);
+        document.getElementById('select-total-loops').value = String(gameState.settings.totalLoops);
+        document.getElementById('chk-auto-hint').checked = Boolean(gameState.settings.autoHint);
+        document.getElementById('chk-mobile-preview').checked = Boolean(gameState.settings.mobilePreview);
+      }
+      syncSettingsUI();
+
+      document.getElementById('select-round-sec').addEventListener('change', (e) => {
+        gameState.settings.roundSeconds = Number(e.target.value) || 75;
+        saveHostStorage();
+      });
+      document.getElementById('select-total-loops').addEventListener('change', (e) => {
+        gameState.settings.totalLoops = Number(e.target.value) || 1;
+        saveHostStorage();
+      });
+      document.getElementById('chk-auto-hint').addEventListener('change', (e) => {
+        gameState.settings.autoHint = e.target.checked;
+        saveHostStorage();
+      });
+      document.getElementById('chk-mobile-preview').addEventListener('change', (e) => {
+        gameState.settings.mobilePreview = e.target.checked;
+        saveHostStorage();
+      });
+
+      document.getElementById('btn-add-word').addEventListener('click', () => {
+        const w = document.getElementById('input-new-word').value.trim();
+        const c = document.getElementById('input-new-cat').value.trim() || '自訂';
+        if (!w) {
+          showToast('請輸入詞彙名稱！', 'error');
+          return;
+        }
+        wordBank.unshift({ word: w, category: c });
+        document.getElementById('input-new-word').value = '';
+        saveHostStorage();
+        renderHostUI();
+        showToast(`已新增題目「${w}」`, 'success');
+      });
+
+      // 題庫彈窗
+      const bankModal = document.getElementById('modal-bank');
+      function renderBankModal() {
+        const list = document.getElementById('bank-modal-list');
+        list.innerHTML = wordBank.map((item, idx) => `
+          <div class="bank-item">
+            <div>
+              <strong>${escapeHtml(item.word)}</strong>
+              <span class="badge badge-cyan" style="margin-left: 6px;">${escapeHtml(item.category || '綜合')}</span>
+            </div>
+            <button class="btn btn-danger btn-sm" data-del-idx="${idx}"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+        list.querySelectorAll('[data-del-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.delIdx);
+            wordBank.splice(idx, 1);
+            saveHostStorage();
+            renderBankModal();
+            renderHostUI();
+          });
+        });
+      }
+      document.getElementById('btn-open-bank').addEventListener('click', () => {
+        renderBankModal();
+        bankModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-bank').addEventListener('click', () => bankModal.classList.add('hidden'));
+
+      // 名單管理彈窗
+      const rosterModal = document.getElementById('modal-roster');
+      function renderRosterModal() {
+        const list = document.getElementById('roster-modal-list');
+        if (gameState.players.length === 0) {
+          list.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">目前沒有玩家加入</div>';
+          return;
+        }
+        list.innerHTML = gameState.players.map((p) => `
+          <div class="bank-item">
+            <div>
+              <strong>${escapeHtml(p.name)}</strong>
+              <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 6px;">(${p.score} 分)</span>
+            </div>
+            <button class="btn btn-danger btn-sm" data-kick-id="${escapeHtml(p.id)}"><i class="fa-solid fa-user-xmark"></i> 移除</button>
+          </div>
+        `).join('');
+        list.querySelectorAll('[data-kick-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.kickId;
+            gameState.players = gameState.players.filter(p => p.id !== id);
+            renderRosterModal();
+            broadcastSync();
+          });
+        });
+      }
+      document.getElementById('btn-open-roster').addEventListener('click', () => {
+        renderRosterModal();
+        rosterModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-qr-roster').addEventListener('click', () => {
+        renderRosterModal();
+        rosterModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-roster').addEventListener('click', () => rosterModal.classList.add('hidden'));
+
+      // 匯出 / 匯入 JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ wordBank }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `DrawGuessShen_題庫_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const list = Array.isArray(parsed) ? parsed : parsed?.wordBank;
+            if (!Array.isArray(list)) throw new Error('格式錯誤');
+            const valid = list.filter(x => x && typeof x.word === 'string' && x.word.trim());
+            wordBank = [...valid.map(x => ({ word: x.word.trim(), category: String(x.category || '匯入').trim() })), ...wordBank];
+            saveHostStorage();
+            renderHostUI();
+            showToast(`成功匯入 ${valid.length} 個題目！`, 'success');
+          } catch {
+            showToast('匯入失敗，請確認 JSON 格式正確', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      attachTwoStepConfirm(
+        document.getElementById('btn-reset-game'),
+        '<i class="fa-solid fa-rotate-left"></i> 重置本局',
+        '確認重置？',
+        resetGame
+      );
+      attachTwoStepConfirm(
+        document.getElementById('btn-factory-reset'),
+        '<i class="fa-solid fa-trash-can"></i> 恢復原廠',
+        '確認清除？',
+        factoryReset
+      );
+
+      // =========================================================================
+      // Gemini AI 智慧出題
+      // =========================================================================
+      const GEMINI_KEY_STORAGE = 'drawguessshen_gemini_api_key';
+      const keyInput = document.getElementById('input-gemini-key');
+      try {
+        const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE);
+        if (savedKey) keyInput.value = savedKey;
+      } catch {}
+
+      keyInput.addEventListener('input', () => {
+        try {
+          const val = keyInput.value.trim();
+          if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
+          else localStorage.removeItem(GEMINI_KEY_STORAGE);
+        } catch {}
+      });
+
+      document.getElementById('btn-toggle-key-vis').addEventListener('click', () => {
+        keyInput.type = keyInput.type === 'password' ? 'text' : 'password';
+      });
+
+      const guideModal = document.getElementById('modal-gemini-guide');
+      document.getElementById('btn-open-gemini-guide').addEventListener('click', () => guideModal.classList.remove('hidden'));
+      document.getElementById('btn-close-gemini-guide').addEventListener('click', () => guideModal.classList.add('hidden'));
+
+      async function requestGeminiWords(apiKey, topic, count) {
+        const topicText = topic ? `主題限制為「${topic}」` : '主題多元（涵蓋日常物品、台灣小吃、動物、動作、地標等）';
+        const prompt = `你是一個派對遊戲「你畫我猜」的專業出題官。請產生 ${count} 個適合用「手繪畫圖」表達、有趣且具體的繁體中文詞彙，${topicText}。
+規則：
+1. 詞彙必須具體可畫（名詞、動詞或常見成語），長度 2 到 6 字為佳，不要過於抽象。
+2. 不可與「珍珠奶茶、小籠包」完全重複。
+3. 請嚴格輸出純 JSON 陣列格式，每個元素包含 "word"（詞彙）與 "category"（2~4字分類）兩個欄位，不要輸出任何 Markdown 標記或額外解釋文字。`;
+
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        let lastErr = '無法連線至 Gemini 服務';
+        for (const modelName of models) {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          try {
+            const resp = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.9, responseMimeType: 'application/json' }
+              })
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+              lastErr = data?.error?.message || `HTTP ${resp.status}`;
+              continue;
+            }
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const cleaned = rawText.replace(/```json|```/gi, '').trim();
+            const parsed = JSON.parse(cleaned);
+            if (Array.isArray(parsed)) {
+              const valid = parsed.filter(x => x && typeof x.word === 'string' && x.word.trim());
+              if (valid.length > 0) return valid;
+            }
+          } catch (err) {
+            lastErr = err?.message || lastErr;
+          }
+        }
+        throw new Error(lastErr);
+      }
+
+      document.getElementById('btn-ai-generate').addEventListener('click', async () => {
+        const apiKey = keyInput.value.trim();
+        if (!apiKey) {
+          showToast('請先輸入 Gemini API Key（可點右上「如何取得 Key」查看教學）', 'error', 4000);
+          return;
+        }
+        const topic = document.getElementById('input-ai-topic').value.trim();
+        const count = Number(document.getElementById('select-ai-count').value) || 10;
+        const btn = document.getElementById('btn-ai-generate');
+        const origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> AI 生成題目中...';
+
+        try {
+          const items = await requestGeminiWords(apiKey, topic, count);
+          const formatted = items.map(x => ({ word: x.word.trim(), category: String(x.category || topic || 'AI出題').trim() }));
+          wordBank = [...formatted, ...wordBank];
+          saveHostStorage();
+          renderHostUI();
+          showToast(`✨ AI 成功生成 ${formatted.length} 題並加入題庫！`, 'success');
+        } catch (err) {
+          showToast(`AI 出題失敗：${err.message}`, 'error', 4500);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      });
+
+      // =========================================================================
+      // QR Code 浮動小卡與連結管理
+      // =========================================================================
+      const qrCard = document.getElementById('qr-float-card');
+      const scanFab = document.getElementById('scan-fab');
+      let deployBaseUrl = localStorage.getItem('drawguessshen_deploy_url') || '';
+
+      function getJoinUrl() {
+        if (window.location.protocol === 'file:') {
+          document.getElementById('file-url-box').classList.remove('hidden');
+          const base = deployBaseUrl || 'https://your-site.example.com/index.html';
+          return `${base.split('?')[0]}?host=${encodeURIComponent(roomId)}`;
+        }
+        const url = new URL(window.location.href);
+        url.search = `?host=${encodeURIComponent(roomId)}`;
+        return url.toString();
+      }
+
+      function renderQrCode() {
+        const box = document.getElementById('qr-code-box');
+        box.innerHTML = '';
+        const isLarge = qrCard.classList.contains('qr-large');
+        const size = isLarge ? 250 : 185;
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(box, {
+            text: getJoinUrl(),
+            width: size,
+            height: size,
+            colorDark: '#232533',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      }
+
+      scanFab.addEventListener('click', () => {
+        qrCard.classList.toggle('hidden');
+        if (!qrCard.classList.contains('hidden')) renderQrCode();
+      });
+      document.getElementById('btn-close-qr').addEventListener('click', () => qrCard.classList.add('hidden'));
+      document.getElementById('btn-toggle-qr-size').addEventListener('click', () => {
+        qrCard.classList.toggle('qr-large');
+        renderQrCode();
+      });
+      document.getElementById('qr-code-box').addEventListener('click', () => {
+        qrCard.classList.toggle('qr-large');
+        renderQrCode();
+      });
+      document.getElementById('btn-copy-link').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(getJoinUrl());
+          showToast('已複製加入連結！', 'success');
+        } catch {
+          showToast('複製失敗，請手動複製網址', 'error');
+        }
+      });
+      document.getElementById('btn-new-room').addEventListener('click', () => {
+        roomId = genShortCode(6);
+        sessionStorage.setItem('drawguessshen_host_room_id', roomId);
+        setupHostChannels();
+        showToast(`已更換新房號：${roomId}`, 'info');
+      });
+      document.getElementById('btn-apply-url').addEventListener('click', () => {
+        const val = document.getElementById('input-deploy-url').value.trim();
+        if (val) {
+          deployBaseUrl = val;
+          localStorage.setItem('drawguessshen_deploy_url', val);
+          renderQrCode();
+          showToast('已套用部署網址', 'success');
+        }
+      });
+
+      // QR 小卡拖曳
+      (function initQrDrag() {
+        const handle = document.getElementById('qr-drag-handle');
+        let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+        handle.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button')) return;
+          dragging = true;
+          const r = qrCard.getBoundingClientRect();
+          ox = r.left; oy = r.top; sx = e.clientX; sy = e.clientY;
+          qrCard.style.right = 'auto'; qrCard.style.bottom = 'auto';
+          qrCard.style.left = `${ox}px`; qrCard.style.top = `${oy}px`;
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!dragging) return;
+          qrCard.style.left = `${Math.max(4, Math.min(window.innerWidth - qrCard.offsetWidth - 4, ox + e.clientX - sx))}px`;
+          qrCard.style.top = `${Math.max(4, Math.min(window.innerHeight - qrCard.offsetHeight - 4, oy + e.clientY - sy))}px`;
+        });
+        window.addEventListener('mouseup', () => { dragging = false; });
+      })();
+
+      await setupHostChannels();
+      // 預設打開 QR 小卡方便大屏展示
+      qrCard.classList.remove('hidden');
+      renderQrCode();
+    }
+
+    // =========================================================================
+    // 參與者端（手機）邏輯
+    // =========================================================================
+    async function initPlayerMode(roomId) {
+      document.getElementById('player-view').classList.remove('hidden');
+      document.getElementById('mode-subtitle').textContent = '手機參賽端｜輪流作畫・搶答猜題';
+      document.getElementById('header-room-pill').classList.remove('hidden');
+      document.getElementById('header-room-code').textContent = roomId;
+
+      let participantId = localStorage.getItem('drawguessshen_player_id');
+      if (!participantId) {
+        participantId = genUid('p');
+        localStorage.setItem('drawguessshen_player_id', participantId);
+      }
+
+      const nameInput = document.getElementById('input-player-name');
+      nameInput.value = localStorage.getItem('drawguessshen_player_name') || '';
+
+      let hostState = null;
+      let drawerSecret = null; // { gameId, phase, drawerId, choices, secretWord }
+      let previewStrokes = [];
+      let localStrokes = []; // 畫家自己畫的筆畫
+      let currentColor = '#232533';
+      let currentWidth = 0.012;
+      let isEraser = false;
+
+      let nostrMod = null;
+      let mqttMod = null;
+      let activeChannel = null;
+      const pendingAcks = new Map();
+
+      function updatePlayerConnUI(status, text) {
+        const dot1 = document.getElementById('header-conn-dot');
+        const txt1 = document.getElementById('header-conn-text');
+        const dot2 = document.getElementById('player-conn-dot');
+        const txt2 = document.getElementById('player-conn-label');
+        const cls = `status-dot ${status === 'online' ? 'online' : status === 'offline' ? 'offline' : ''}`;
+        dot1.className = cls;
+        dot2.className = cls;
+        txt1.textContent = text;
+        txt2.textContent = text;
+        document.getElementById('btn-player-reconnect').classList.toggle('hidden', status === 'online');
+      }
+
+      async function connectToHost() {
+        updatePlayerConnUI('connecting', '連線至大屏中...');
+        if (activeChannel) {
+          try { await activeChannel.room.leave(); } catch {}
+          activeChannel = null;
+        }
+
+        if (!nostrMod) {
+          nostrMod = await loadChannelModule(
+            'https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm',
+            'https://esm.run/trystero@0.27.0'
+          );
+        }
+
+        const room = nostrMod.joinRoom({ appId: APP_ID_NOSTR, identity: 'none' }, roomId);
+        const syncAct = room.makeAction('sync');
+        const helloAct = room.makeAction('hello');
+        const ackAct = room.makeAction('ack');
+        const pingAct = room.makeAction('ping');
+        const pongAct = room.makeAction('pong');
+        const actAct = room.makeAction('act');
+        const cardAct = room.makeAction('card');
+        const drawAct = room.makeAction('draw');
+
+        activeChannel = { room, syncAct, helloAct, ackAct, pingAct, pongAct, actAct, cardAct, drawAct };
+
+        const sendHello = () => {
+          const cleanName = nameInput.value.trim();
+          helloAct.send({ participantId, name: cleanName || undefined }).catch(() => {});
+        };
+
+        room.onPeerJoin(() => {
+          updatePlayerConnUI('online', '已連線大屏');
+          sendHello();
+        });
+
+        syncAct.onMessage((payload) => {
+          if (!payload || !payload.state) return;
+          const prevPhase = hostState?.phase;
+          const prevRound = hostState?.currentRoundIdx;
+          hostState = payload.state;
+          updatePlayerConnUI('online', '已連線大屏');
+          if (prevPhase !== hostState.phase || prevRound !== hostState.currentRoundIdx) {
+            if (hostState.phase === 'choosing' || hostState.phase === 'lobby') {
+              previewStrokes = [];
+              localStrokes = [];
+            }
+            renderPlayerStage();
+          } else {
+            updatePlayerDynamicFields();
+          }
+        });
+
+        cardAct.onMessage((payload) => {
+          if (!payload) return;
+          drawerSecret = payload;
+          renderPlayerStage();
+        });
+
+        drawAct.onMessage((packet) => {
+          if (!packet) return;
+          if (packet.type === 'stroke' && packet.stroke) {
+            upsertStroke(previewStrokes, packet.stroke);
+            renderStrokesToCanvas(document.getElementById('player-preview-canvas'), previewStrokes);
+          } else if (packet.type === 'snapshot' && Array.isArray(packet.strokes)) {
+            previewStrokes = packet.strokes;
+            renderStrokesToCanvas(document.getElementById('player-preview-canvas'), previewStrokes);
+          } else if (packet.type === 'clear') {
+            previewStrokes = [];
+            renderStrokesToCanvas(document.getElementById('player-preview-canvas'), previewStrokes);
+          }
+        });
+
+        ackAct.onMessage((res) => {
+          if (res && res.msgId && pendingAcks.has(res.msgId)) {
+            const resolver = pendingAcks.get(res.msgId);
+            pendingAcks.delete(res.msgId);
+            resolver(res);
+          }
+        });
+
+        sendHello();
+        setInterval(() => {
+          if (activeChannel) pingAct.send({ participantId, ts: Date.now() }).catch(() => {});
+        }, 8000);
+      }
+
+      function sendAction(action, extra = {}) {
+        return new Promise((resolve) => {
+          if (!activeChannel) {
+            resolve({ ok: false, error: '尚未連線' });
+            return;
+          }
+          const msgId = genUid('m');
+          pendingAcks.set(msgId, resolve);
+          activeChannel.actAct.send({ msgId, participantId, action, ...extra }).catch(() => {});
+          setTimeout(() => {
+            if (pendingAcks.has(msgId)) {
+              pendingAcks.delete(msgId);
+              resolve({ ok: false, error: '請求逾時' });
+            }
+          }, 4000);
+        });
+      }
+
+      document.getElementById('btn-save-name').addEventListener('click', async () => {
+        const clean = nameInput.value.trim().slice(0, 14);
+        if (!clean) {
+          showToast('請輸入暱稱！', 'error');
+          return;
+        }
+        localStorage.setItem('drawguessshen_player_name', clean);
+        const res = await sendAction('setName', { name: clean });
+        if (res.ok) showToast(`已更新暱稱為「${clean}」`, 'success');
+      });
+
+      document.getElementById('btn-player-reconnect').addEventListener('click', connectToHost);
+      document.getElementById('btn-player-refresh').addEventListener('click', () => window.location.reload());
+
+      function updatePlayerDynamicFields() {
+        if (!hostState) return;
+        const timerEl = document.getElementById('player-timer-text');
+        if (timerEl) {
+          timerEl.textContent = hostState.phase === 'choosing'
+            ? `${Math.max(0, hostState.chooseTimeLeft)}s`
+            : `${Math.max(0, hostState.timeLeft)}s`;
+        }
+        const hintEl = document.getElementById('player-hint-text');
+        if (hintEl && hostState.phase === 'drawing') {
+          hintEl.textContent = `${hostState.hintDisplay}（${hostState.wordLength} 字・${hostState.wordCategory}）`;
+        }
+        const me = hostState.players?.find(p => p.id === participantId);
+        if (me && me.guessedThisRound && document.getElementById('player-guess-form')) {
+          renderPlayerStage();
+        }
+      }
+
+      function renderPlayerStage() {
+        const card = document.getElementById('player-stage-card');
+        if (!hostState) return;
+
+        const me = hostState.players.find(p => p.id === participantId) || { name: nameInput.value || '我', score: 0, guessedThisRound: false };
+        const drawer = hostState.players.find(p => p.id === hostState.drawerId);
+        const isDrawer = hostState.drawerId === participantId;
+
+        if (hostState.phase === 'lobby') {
+          card.innerHTML = `
+            <div style="text-align: center; padding: 20px 8px;">
+              <div style="font-size: 2.6rem; margin-bottom: 8px;">🎨</div>
+              <div style="font-size: 1.2rem; font-weight: 900;">已進入傳畫神大廳！</div>
+              <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 6px;">
+                目前共有 <strong>${hostState.players.length}</strong> 位玩家集結，請等待大屏主持人按下開始遊戲。
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (hostState.phase === 'choosing') {
+          if (isDrawer) {
+            const choices = drawerSecret?.choices || [];
+            card.innerHTML = `
+              <div class="panel-header" style="margin-bottom: 10px;">
+                <div class="panel-title"><i class="fa-solid fa-wand-sparkles"></i> 輪到你當神畫家！</div>
+                <span class="badge badge-amber" id="player-timer-text">${hostState.chooseTimeLeft}s</span>
+              </div>
+              <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">請從以下 3 個題目中挑選一個來畫：</div>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                ${choices.map((c, idx) => `
+                  <div class="word-choice-card" data-choice-idx="${idx}">
+                    <strong style="font-size: 1.1rem;">${escapeHtml(c.word)}</strong>
+                    <span class="badge badge-cyan">${escapeHtml(c.category || '綜合')}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-reroll-choices" style="width: 100%; margin-top: 12px;">
+                <i class="fa-solid fa-shuffle"></i> 換一批題目
+              </button>
+            `;
+            card.querySelectorAll('[data-choice-idx]').forEach(el => {
+              el.addEventListener('click', () => {
+                sendAction('chooseWord', { choiceIndex: Number(el.dataset.choiceIdx) });
+              });
+            });
+            document.getElementById('btn-reroll-choices')?.addEventListener('click', () => sendAction('rerollChoices'));
+          } else {
+            card.innerHTML = `
+              <div style="text-align: center; padding: 24px 10px;">
+                <div style="font-size: 2.5rem; margin-bottom: 8px;">🤔</div>
+                <div style="font-size: 1.15rem; font-weight: 900;">「${escapeHtml(drawer?.name || '畫家')}」正在選題中...</div>
+                <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 6px;">準備好搶答了嗎？越快猜中分數越高！</div>
+              </div>
+            `;
+          }
+          return;
+        }
+
+        if (hostState.phase === 'drawing') {
+          if (isDrawer) {
+            const secretWord = drawerSecret?.secretWord?.word || '載入中...';
+            const colors = ['#232533', '#ef4444', '#f97316', '#eab308', '#22c55e', '#0ea5e9', '#6366f1', '#ec4899', '#8b5cf6', '#92400e'];
+            card.innerHTML = `
+              <div class="secret-word-banner">
+                <div>
+                  <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);">你的題目（別讓別人看到）</div>
+                  <div style="font-size: 1.3rem; font-weight: 900;">${escapeHtml(secretWord)}</div>
+                </div>
+                <span class="timer-pill" id="player-timer-text">${hostState.timeLeft}s</span>
+              </div>
+
+              <div class="draw-canvas-container">
+                <canvas id="player-draw-canvas" width="800" height="600"></canvas>
+              </div>
+
+              <div class="palette-row">
+                ${colors.map(col => `
+                  <button class="color-swatch ${!isEraser && currentColor === col ? 'active' : ''}" data-color="${col}" style="background: ${col};" title="選色"></button>
+                `).join('')}
+              </div>
+
+              <div class="brush-row">
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <button class="brush-btn ${currentWidth === 0.006 ? 'active' : ''}" data-width="0.006" title="細筆"><span style="width:5px;height:5px;border-radius:50%;background:currentColor;"></span></button>
+                  <button class="brush-btn ${currentWidth === 0.012 ? 'active' : ''}" data-width="0.012" title="中筆"><span style="width:10px;height:10px;border-radius:50%;background:currentColor;"></span></button>
+                  <button class="brush-btn ${currentWidth === 0.024 ? 'active' : ''}" data-width="0.024" title="粗筆"><span style="width:16px;height:16px;border-radius:50%;background:currentColor;"></span></button>
+                  <button class="brush-btn ${isEraser ? 'active' : ''}" id="btn-eraser" title="橡皮擦"><i class="fa-solid fa-eraser"></i></button>
+                </div>
+                <div style="display: flex; gap: 6px;">
+                  <button class="btn btn-outline btn-sm" id="btn-draw-undo"><i class="fa-solid fa-rotate-left"></i> 復原</button>
+                  <button class="btn btn-danger btn-sm" id="btn-draw-clear"><i class="fa-solid fa-trash"></i> 清空</button>
+                </div>
+              </div>
+            `;
+            setupDrawerCanvas();
+          } else {
+            card.innerHTML = `
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                <span class="badge badge-amber">🎨 ${escapeHtml(drawer?.name || '畫家')} 作畫中</span>
+                <span class="timer-pill" id="player-timer-text" style="font-size: 0.9rem; padding: 3px 10px;">${hostState.timeLeft}s</span>
+              </div>
+
+              <div style="font-size: 1rem; font-weight: 800; text-align: center; margin-bottom: 10px;" id="player-hint-text">
+                ${escapeHtml(hostState.hintDisplay)}（${hostState.wordLength} 字・${escapeHtml(hostState.wordCategory)}）
+              </div>
+
+              ${hostState.settings.mobilePreview ? `
+                <div class="draw-canvas-container" style="margin-bottom: 12px; pointer-events: none;">
+                  <canvas id="player-preview-canvas" width="800" height="600"></canvas>
+                </div>
+              ` : ''}
+
+              ${me.guessedThisRound ? `
+                <div style="padding: 16px; border-radius: 14px; background: #d1fae5; color: #064e3b; border: 2px solid var(--border-ink); text-align: center; font-weight: 900;">
+                  🎉 太神啦！你已經猜中本題了！目前總分：${me.score} 分
+                </div>
+              ` : `
+                <form id="player-guess-form" style="display: flex; gap: 8px;">
+                  <input type="text" class="input-field" id="input-guess-answer" placeholder="輸入你的答案..." maxlength="30" autocomplete="off" />
+                  <button type="submit" class="btn btn-primary" style="white-space: nowrap;"><i class="fa-solid fa-paper-plane"></i> 送出</button>
+                </form>
+              `}
+            `;
+
+            if (hostState.settings.mobilePreview) {
+              renderStrokesToCanvas(document.getElementById('player-preview-canvas'), previewStrokes);
+            }
+
+            const form = document.getElementById('player-guess-form');
+            if (form) {
+              form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const inp = document.getElementById('input-guess-answer');
+                const val = inp.value.trim();
+                if (!val) return;
+                inp.value = '';
+                const res = await sendAction('guess', { text: val });
+                if (res.correct) {
+                  showToast(`🎉 猜中了！+${res.points} 分`, 'success');
+                } else if (res.ok) {
+                  showToast(`「${val}」不是答案，再接再厲！`, 'info', 1500);
+                }
+              });
+            }
+          }
+          return;
+        }
+
+        if (hostState.phase === 'round_end') {
+          card.innerHTML = `
+            <div style="text-align: center; padding: 18px 8px;">
+              <div style="font-size: 0.9rem; color: var(--text-muted); font-weight: 700;">本回合正確答案</div>
+              <div style="font-size: 1.8rem; font-weight: 900; color: var(--accent-rose); margin: 6px 0;">${escapeHtml(hostState.revealedAnswer || '')}</div>
+              <div style="font-size: 0.95rem; font-weight: 800; margin-top: 8px;">你的目前總分：<span style="color: var(--accent-indigo);">${me.score} 分</span></div>
+              <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 6px;">等待主持人切換下一回合...</div>
+            </div>
+          `;
+          return;
+        }
+
+        if (hostState.phase === 'ended') {
+          const sorted = [...hostState.players].sort((a, b) => b.score - a.score);
+          const myRank = sorted.findIndex(p => p.id === participantId) + 1;
+          card.innerHTML = `
+            <div style="text-align: center; padding: 20px 8px;">
+              <div style="font-size: 2.8rem;">🏆</div>
+              <div style="font-size: 1.3rem; font-weight: 900; margin-top: 4px;">遊戲結束！</div>
+              <div style="font-size: 1.05rem; font-weight: 800; margin-top: 8px;">
+                你的最終成績：第 <strong>${myRank || '-'}</strong> 名（<strong>${me.score}</strong> 分）
+              </div>
+              <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">請看大屏頒獎典禮，等待主持人開啟下一局！</div>
+            </div>
+          `;
+        }
+      }
+
+      function setupDrawerCanvas() {
+        const canvas = document.getElementById('player-draw-canvas');
+        if (!canvas) return;
+        renderStrokesToCanvas(canvas, localStrokes);
+
+        let drawing = false;
+        let activeStroke = null;
+        let lastSendTime = 0;
+
+        function getNormPos(e) {
+          const rect = canvas.getBoundingClientRect();
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          return [
+            Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+            Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+          ];
+        }
+
+        function startDraw(e) {
+          e.preventDefault();
+          drawing = true;
+          const pt = getNormPos(e);
+          activeStroke = {
+            id: genUid('s'),
+            color: isEraser ? '#ffffff' : currentColor,
+            width: isEraser ? Math.max(0.028, currentWidth * 1.8) : currentWidth,
+            points: [pt]
+          };
+          localStrokes.push(activeStroke);
+          renderStrokesToCanvas(canvas, localStrokes);
+        }
+
+        function moveDraw(e) {
+          if (!drawing || !activeStroke) return;
+          e.preventDefault();
+          const pt = getNormPos(e);
+          const last = activeStroke.points[activeStroke.points.length - 1];
+          const dist = Math.hypot(pt[0] - last[0], pt[1] - last[1]);
+          if (dist < 0.004) return;
+          activeStroke.points.push(pt);
+          renderStrokesToCanvas(canvas, localStrokes);
+
+          const now = Date.now();
+          if (now - lastSendTime > 90 && activeChannel) {
+            lastSendTime = now;
+            activeChannel.drawAct.send({
+              type: 'stroke',
+              participantId,
+              stroke: activeStroke
+            }).catch(() => {});
+          }
+        }
+
+        function endDraw() {
+          if (!drawing || !activeStroke) return;
+          drawing = false;
+          if (activeChannel) {
+            activeChannel.drawAct.send({
+              type: 'stroke',
+              participantId,
+              stroke: activeStroke
+            }).catch(() => {});
+          }
+          activeStroke = null;
+        }
+
+        canvas.addEventListener('mousedown', startDraw);
+        window.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', moveDraw, { passive: false });
+        window.addEventListener('touchend', endDraw);
+
+        // 工具列綁定
+        document.querySelectorAll('.color-swatch').forEach(btn => {
+          btn.addEventListener('click', () => {
+            isEraser = false;
+            currentColor = btn.dataset.color;
+            document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('btn-eraser')?.classList.remove('active');
+          });
+        });
+
+        document.querySelectorAll('.brush-btn[data-width]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentWidth = Number(btn.dataset.width);
+            document.querySelectorAll('.brush-btn[data-width]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+          });
+        });
+
+        document.getElementById('btn-eraser')?.addEventListener('click', (e) => {
+          isEraser = !isEraser;
+          e.currentTarget.classList.toggle('active', isEraser);
+        });
+
+        document.getElementById('btn-draw-undo')?.addEventListener('click', () => {
+          if (localStrokes.length > 0) {
+            localStrokes.pop();
+            renderStrokesToCanvas(canvas, localStrokes);
+            activeChannel?.drawAct.send({ type: 'undo', participantId }).catch(() => {});
+          }
+        });
+
+        document.getElementById('btn-draw-clear')?.addEventListener('click', () => {
+          localStrokes = [];
+          renderStrokesToCanvas(canvas, localStrokes);
+          activeChannel?.drawAct.send({ type: 'clear', participantId }).catch(() => {});
+        });
+      }
+
+      await connectToHost();
+    }
+  </script>
+</body>
+</html>
